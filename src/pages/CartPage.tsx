@@ -100,7 +100,13 @@ export const CartPage: React.FC = () => {
                     <div className="flex items-center gap-4 flex-1">
                       <div className="w-20 h-20 bg-brand-light rounded-xl p-2 border border-steel-100 flex-shrink-0 flex items-center justify-center">
                         <img
-                          src={item.product.images[0]}
+                          src={
+                            (item.selected_variant &&
+                              item.product.variants?.[0]?.options.find(
+                                (opt) => opt.label === item.selected_variant?.option_label
+                              )?.image) ||
+                            item.product.images[0]
+                          }
                           alt={item.product.name}
                           className="max-h-full max-w-full object-contain"
                         />

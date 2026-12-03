@@ -478,7 +478,13 @@ export const CheckoutPage: React.FC = () => {
                     <div key={item.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src={item.product.images[0]}
+                          src={
+                            (item.selected_variant &&
+                              item.product.variants?.[0]?.options.find(
+                                (opt) => opt.label === item.selected_variant?.option_label
+                              )?.image) ||
+                            item.product.images[0]
+                          }
                           alt={item.product.name}
                           className="w-10 h-10 object-contain p-1 rounded border border-steel-100 bg-brand-light"
                         />
@@ -486,6 +492,11 @@ export const CheckoutPage: React.FC = () => {
                           <p className="font-semibold text-brand-navy truncate max-w-[170px]">
                             {item.product.name}
                           </p>
+                          {item.selected_variant && (
+                            <p className="text-[11px] font-semibold text-brand-royal">
+                              {item.selected_variant.variant_name}: {item.selected_variant.option_label}
+                            </p>
+                          )}
                           <p className="text-[11px] text-steel-500">
                             Qty: {item.quantity} × ₹{item.unit_price.toLocaleString('en-IN')}
                           </p>

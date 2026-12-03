@@ -13,8 +13,8 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { verifyAdminSession, AdminRole } from '../context/AdminAuthContext';
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'ge_ind_products_v2',
-  CATEGORIES: 'ge_ind_categories_v2',
+  PRODUCTS: 'ge_ind_products_v6',
+  CATEGORIES: 'ge_ind_categories_v3',
   ORDERS: 'ge_ind_orders_v2',
   ENQUIRIES: 'ge_ind_enquiries_v2',
   SETTINGS: 'ge_ind_settings_v1',

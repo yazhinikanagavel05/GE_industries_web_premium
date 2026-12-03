@@ -85,7 +85,7 @@ export const ShopPage: React.FC = () => {
         {/* Background Image Layer */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/images/products/manual-treadmill-white.jpg"
+            src="/images/products/dojo-manual-treadmill-white.jpg"
             alt="Gym equipment catalogue"
             className="w-full h-full object-cover object-center opacity-30 filter contrast-125"
           />

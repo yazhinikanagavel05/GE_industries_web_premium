@@ -119,7 +119,13 @@ export const CartDrawer: React.FC = () => {
                       {/* Product Thumbnail */}
                       <div className="w-20 h-20 bg-brand-light rounded-lg p-1.5 flex-shrink-0 flex items-center justify-center border border-steel-100">
                         <img
-                          src={item.product.images[0]}
+                          src={
+                            (item.selected_variant &&
+                              item.product.variants?.[0]?.options.find(
+                                (opt) => opt.label === item.selected_variant?.option_label
+                              )?.image) ||
+                            item.product.images[0]
+                          }
                           alt={item.product.name}
                           className="max-h-full max-w-full object-contain"
                         />

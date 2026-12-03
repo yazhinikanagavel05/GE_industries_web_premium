@@ -31,74 +31,74 @@ export const HomePage: React.FC = () => {
   // 5 High-Definition Studio Products for Hero Dynamic Showcase Card
   const showcaseProducts = [
     {
-      src: '/images/products/manual-treadmill-white.jpg',
-      alt: 'GE Heavy-Duty Manual Walking Treadmill MT-01 (Polar White)',
-      model: 'MT-01',
-      badge: 'Flagship Self-Powered Treadmill',
-      title: 'GE Manual Treadmill MT-01',
-      subtitle: 'Zero-Electricity Incline Walking Treadmill',
-      categoryTag: 'Self-Powered • Fixed Incline Deck',
-      price: '₹12,999',
+      src: '/images/products/dojo-manual-treadmill-white.jpg',
+      alt: 'DoJo Manual Treadmill (White)',
+      model: 'DoJo-MT',
+      badge: 'Self-Powered Manual Treadmill',
+      title: 'DoJo Manual Treadmill',
+      subtitle: 'Zero-Electricity Folding Walking Treadmill',
+      categoryTag: 'Manual Cardio • White & Black Variants',
+      price: '₹8,200',
       priceLabel: 'Direct Factory Price',
       highlight1: '100% Non-Motorized Self-Paced Drive',
-      highlight2: 'Continuous Steel Wrap-Around Safety Rail',
-      linkUrl: '/product/ge-manual-walking-treadmill-mt-01-white',
+      highlight2: 'Compact Upright Folding Steel Frame',
+      linkUrl: '/product/dojo-manual-treadmill',
     },
     {
-      src: '/images/products/manual-treadmill-black.jpg',
-      alt: 'GE Heavy-Duty Manual Walking Treadmill MT-01 (Matte Black)',
-      model: 'MT-01-BLK',
-      badge: 'Stealth Black Industrial Edition',
-      title: 'GE Manual Treadmill (Black)',
-      subtitle: 'Heavy Mild Steel Incline Walking Machine',
-      categoryTag: 'Treadmill • Electrostatic Powder Coat',
-      price: '₹12,999',
+      src: '/images/products/dojo-stair-climber-black.jpg',
+      alt: 'DOJO Stair Climber (Black)',
+      model: 'DoJo-SC',
+      badge: 'Vertical Cardio Stepper',
+      title: 'DOJO Stair Climber',
+      subtitle: 'Height-Adjustable Vertical Stepper',
+      categoryTag: 'Stair Climber • Black & White Variants',
+      price: '₹6,500',
       priceLabel: 'Direct Factory Price',
-      highlight1: 'Diamond Anti-Slip Walking Belt',
-      highlight2: 'Dual Sealed Bearings & Steel Rollers',
-      linkUrl: '/product/ge-manual-walking-treadmill-mt-01-black',
+      highlight1: 'Adjustable Ergonomic Handlebar',
+      highlight2: 'Non-Slip Textured Foot Pedals',
+      linkUrl: '/product/dojo-stair-climber',
     },
     {
-      src: '/images/products/stair-stepper-white-studio.jpg',
-      alt: 'GE Adjustable Dual-Handlebar Stair Stepper SC-02',
-      model: 'SC-02',
-      badge: 'Ergonomic Vertical Step Climber',
-      title: 'GE Stair Stepper SC-02',
-      subtitle: 'Dual-Handlebar Step Climber Machine',
-      categoryTag: 'Cardio Stepper • 5-Hole Linkage',
-      price: '₹6,499',
+      src: '/images/products/dojo-multipurpose-bench-1.jpg',
+      alt: 'DOJO Adjustable Multipurpose Bench',
+      model: 'DoJo-MB',
+      badge: 'Home Strength Essential',
+      title: 'DOJO Adjustable Multipurpose Bench',
+      subtitle: 'Incline, Flat & Decline Workout Bench',
+      categoryTag: 'Strength Bench • Foam Leg Rollers',
+      price: '₹4,200',
       priceLabel: 'Direct Factory Price',
-      highlight1: 'Height-Adjustable Dual Handrails',
-      highlight2: '5-Level Pedal Angle & Resistance',
-      linkUrl: '/product/ge-adjustable-stair-stepper-sc-02-white',
+      highlight1: 'Multi-Position Adjustable Backrest',
+      highlight2: 'Thick High-Density Cushioned Pads',
+      linkUrl: '/product/dojo-adjustable-multipurpose-bench',
     },
     {
-      src: '/images/products/stair-stepper-black-gym.jpg',
-      alt: 'GE Adjustable Stair Stepper Climber SC-02 Matte Black',
-      model: 'SC-02-BLK',
-      badge: 'Heavy-Duty Steel Construction',
-      title: 'GE Stair Stepper (Matte Black)',
-      subtitle: 'Full-Body Cardio & Glute Toning',
-      categoryTag: 'Stair Stepper • Folding A-Frame',
-      price: '₹6,499',
+      src: '/images/products/sb-care-workout-bench-1.jpg',
+      alt: 'SB Care Workout Bench',
+      model: 'SB-Care',
+      badge: 'Core & Upper Body Bench',
+      title: 'SB Care Workout Bench',
+      subtitle: 'Multi-Position Core & Weight Bench',
+      categoryTag: 'Workout Bench • Support Handlebar',
+      price: '₹4,800',
       priceLabel: 'Direct Factory Price',
-      highlight1: 'Triangular Folding Scissor Frame',
-      highlight2: 'Anti-Slip Oversized Foot Pedals',
-      linkUrl: '/product/ge-adjustable-stair-stepper-sc-02-black',
+      highlight1: 'Integrated Curved Support Handlebar',
+      highlight2: 'Dual Cushioned Foam Leg Rollers',
+      linkUrl: '/product/sb-care-workout-bench',
     },
     {
-      src: '/images/products/stair-stepper-white-gym.jpg',
-      alt: 'GE Stair Stepper in Home Workout Setup',
-      model: 'SC-02-HOM',
-      badge: 'Apartment Space Saver',
-      title: 'GE Stair Climber (Home Gym)',
-      subtitle: 'Whisper-Quiet Low-Impact Cardio',
-      categoryTag: 'Compact Fitness • Floor Protective Pads',
-      price: '₹6,499',
+      src: '/images/products/dojo-manual-treadmill-black.jpg',
+      alt: 'DoJo Manual Treadmill (Black)',
+      model: 'DoJo-MT-BLK',
+      badge: 'Matte Black Finish',
+      title: 'DoJo Manual Treadmill (Black)',
+      subtitle: 'Space-Saving Home Walking Treadmill',
+      categoryTag: 'Zero Power • Heavy-Duty Steel',
+      price: '₹8,200',
       priceLabel: 'Direct Factory Price',
-      highlight1: 'Zero Motor Noise & Zero Power',
-      highlight2: 'Compact Foldable Storage',
-      linkUrl: '/product/ge-adjustable-stair-stepper-sc-02-white',
+      highlight1: 'Supportive Wrap-Around Handrails',
+      highlight2: 'Available in White & Black Finishes',
+      linkUrl: '/product/dojo-manual-treadmill',
     },
   ];
 
@@ -136,7 +136,7 @@ export const HomePage: React.FC = () => {
         {/* Real Gym Equipment Atmospheric Background */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/images/products/manual-treadmill-white.jpg"
+            src="/images/products/dojo-manual-treadmill-white.jpg"
             alt="GE Industries manual fitness equipment engineering"
             className="w-full h-full object-cover object-center opacity-30 filter contrast-125 saturate-125 animate-kenburns will-change-transform"
           />
@@ -491,13 +491,13 @@ export const HomePage: React.FC = () => {
                 transition={{ duration: 0.3 }}
                 className="group spotlight spotlight-dark relative rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/15 hover:border-brand-accent/80 shadow-xl hover:shadow-2xl hover:shadow-brand-accent/10 transition-shadow duration-300 flex flex-col justify-between"
               >
-                <div className="h-48 overflow-hidden bg-slate-900 relative">
+                <div className="h-52 overflow-hidden bg-white relative flex items-center justify-center p-4 pb-10">
                   <img
-                    src={cat.image || '/images/products/manual-treadmill-white.jpg'}
+                    src={cat.image || '/images/products/dojo-manual-treadmill-white.jpg'}
                     alt={cat.name}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+                    className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-108"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A162D] via-[#0A162D]/40 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A162D] via-[#0A162D]/85 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4">
                     <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-brand-accent transition-colors font-display">
                       {cat.name}
@@ -575,14 +575,14 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Right Visual Image */}
-              <div className="group h-80 sm:h-96 lg:h-full relative overflow-hidden bg-slate-900 min-h-[360px]">
+              <div className="group h-80 sm:h-96 lg:h-full relative overflow-hidden bg-[#F8FAFC] min-h-[360px] flex items-center justify-center p-6">
                 <img
-                  src="/images/products/stair-stepper-white-gym.jpg"
-                  alt="Home Gym Setup GE Industries"
-                  className="w-full h-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
+                  src="/images/products/dojo-manual-treadmill-white-folded.jpg"
+                  alt="Space-saving folding home gym equipment"
+                  className="max-h-full max-w-full object-contain transition-transform duration-[1600ms] ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#0B1832] via-transparent to-transparent" />
-                <div className="absolute bottom-6 right-6 p-4 rounded-xl bg-black/60 backdrop-blur-md border border-white/20 text-xs text-white max-w-xs hidden sm:block">
+                <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#0B1832]/30 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute bottom-6 right-6 p-4 rounded-xl bg-[#0B1832]/90 backdrop-blur-md border border-white/20 text-xs text-white max-w-xs hidden sm:block shadow-xl">
                   <p className="font-bold text-sky-300">Apartment Friendly Footprint</p>
                   <p className="text-[11px] text-slate-300 mt-1">Zero electricity required. Requires minimal floor space and folds flat for convenient storage.</p>
                 </div>
@@ -601,7 +601,7 @@ export const HomePage: React.FC = () => {
             {/* Visual Card (5 cols) */}
             <div className="group lg:col-span-5 relative rounded-2xl overflow-hidden shadow-xl border border-slate-200">
               <img
-                src="/images/products/manual-treadmill-black.jpg"
+                src="/images/brochure/page7_img3_1210x726.jpeg"
                 alt="Commercial Gym Equipment GE Industries"
                 className="w-full h-80 sm:h-[400px] object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-105"
               />
@@ -744,7 +744,7 @@ export const HomePage: React.FC = () => {
       <section className="relative noise-overlay py-20 bg-[#09152B] text-white overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-15 pointer-events-none">
           <img
-            src="/images/products/stair-stepper-white-stairs.jpg"
+            src="/images/brochure/page7_img2_584x438.jpeg"
             alt="GE Industries fitness equipment"
             className="w-full h-full object-cover filter contrast-125"
           />

@@ -22,7 +22,9 @@ import {
   Shield,
   FileText,
   Clock,
-  ArrowUpRight
+  ArrowUpRight,
+  Palette,
+  Printer
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { useAdminAuth } from '../../context/AdminAuthContext';
@@ -63,6 +65,11 @@ export const AdminDashboardPage: React.FC = () => {
   // Product modal state
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [newSpecKey, setNewSpecKey] = useState('');
+  const [newSpecValue, setNewSpecValue] = useState('');
+  const [newVariantLabel, setNewVariantLabel] = useState('');
+  const [newVariantPriceAdj, setNewVariantPriceAdj] = useState<number>(0);
+  const [newVariantImage, setNewVariantImage] = useState('');
 
   // Order detail modal state
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
@@ -89,7 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
   // EXPORT TO CSV HELPERS
   // ==========================================
   const exportOrdersCSV = () => {
-    const headers = ['Order Number', 'Date', 'Customer Name', 'Phone', 'Email', 'City', 'State', 'Total (INR)', 'Payment Status', 'Fulfilment Status', 'Items Count'];
+    const headers = ['Order Number', 'Date', 'Customer Name', 'Phone', 'Email', 'City', 'State', 'Items & Selected Variants', 'Total (INR)', 'Payment Status', 'Fulfilment Status', 'Items Count'];
     const rows = orders.map((o) => [
       o.order_number,
       new Date(o.created_at).toLocaleDateString(),
@@ -98,6 +105,13 @@ export const AdminDashboardPage: React.FC = () => {
       o.customer.email,
       `"${o.shipping_address.city}"`,
       `"${o.shipping_address.state}"`,
+      `"${o.items
+        .map(
+          (it) =>
+            `${it.product.name}${it.selected_variant ? ` (${it.selected_variant.variant_name}: ${it.selected_variant.option_label})` : ''} x${it.quantity}`
+        )
+        .join(' | ')
+        .replace(/"/g, '""')}"`,
       o.total,
       o.payment_status,
       o.fulfilment_status,
@@ -154,6 +168,11 @@ export const AdminDashboardPage: React.FC = () => {
   // PRODUCT EDIT / CREATE HANDLERS
   // ==========================================
   const handleOpenCreateProduct = () => {
+    setNewSpecKey('');
+    setNewSpecValue('');
+    setNewVariantLabel('');
+    setNewVariantPriceAdj(0);
+    setNewVariantImage('');
     setEditingProduct({
       id: '',
       name: '',
@@ -161,16 +180,16 @@ export const AdminDashboardPage: React.FC = () => {
       sku: '',
       model: '',
       category_id: categories[0]?.id || 'cat-treadmills',
-      price: 12999,
-      sale_price: 15999,
+      price: 0,
+      sale_price: undefined,
       short_description: '',
       description: '',
-      images: ['/images/products/manual-treadmill-white.jpg'],
+      images: ['/images/products/dojo-manual-treadmill-white.jpg'],
       specifications: {
-        'Material': 'Structural mild steel',
-        'Dimensions': '115 × 53 × 112 cm',
-        'Tested Load Rating': '120 kg',
+        'Type': '',
+        'Frame': '',
       },
+      variants: [],
       stock_quantity: 10,
       availability: 'in_stock',
       warranty: '1 Year Structural Warranty',
@@ -183,7 +202,17 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleOpenEditProduct = (prod: Product) => {
-    setEditingProduct({ ...prod });
+    setNewSpecKey('');
+    setNewSpecValue('');
+    setNewVariantLabel('');
+    setNewVariantPriceAdj(0);
+    setNewVariantImage('');
+    setEditingProduct({
+      ...prod,
+      images: [...prod.images],
+      specifications: { ...prod.specifications },
+      variants: prod.variants ? prod.variants.map((v) => ({ ...v, options: v.options.map((o) => ({ ...o })) })) : [],
+    });
     setIsProductModalOpen(true);
   };
 
@@ -463,7 +492,12 @@ export const AdminDashboardPage: React.FC = () => {
                       {orders.slice(0, 5).map((ord) => (
                         <tr key={ord.id} className="hover:bg-white/5 cursor-pointer" onClick={() => { setViewingOrder(ord); setActiveTab('orders'); }}>
                           <td className="py-3 font-mono text-brand-accent font-bold">{ord.order_number}</td>
-                          <td className="py-3">{ord.customer.name}</td>
+                          <td className="py-3">
+                            <span className="font-semibold text-white">{ord.customer.name}</span>
+                            <div className="text-[10px] text-steel-400 mt-0.5 line-clamp-1">
+                              {ord.items.map((it) => `${it.product.name}${it.selected_variant ? ` (${it.selected_variant.option_label})` : ''} ×${it.quantity}`).join(', ')}
+                            </div>
+                          </td>
                           <td className="py-3 text-steel-300">{ord.shipping_address.city}, {ord.shipping_address.state}</td>
                           <td className="py-3 text-right font-mono font-bold">₹{ord.total.toLocaleString('en-IN')}</td>
                           <td className="py-3 text-center">
@@ -595,6 +629,18 @@ export const AdminDashboardPage: React.FC = () => {
                                     <p className="text-[11px] font-mono text-steel-400">
                                       Model: {product.model} • SKU: {product.sku}
                                     </p>
+                                    {product.variants && product.variants.length > 0 && product.variants[0].options.length > 0 && (
+                                      <div className="flex flex-wrap gap-1 mt-1">
+                                        {product.variants[0].options.map((opt) => (
+                                          <span
+                                            key={opt.value}
+                                            className="px-1.5 py-0.5 rounded bg-brand-royal/30 text-sky-200 border border-brand-accent/30 text-[10px] font-mono"
+                                          >
+                                            {product.variants![0].name}: {opt.label}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -709,11 +755,12 @@ export const AdminDashboardPage: React.FC = () => {
                         <th className="py-3.5 px-4">Order #</th>
                         <th className="py-3.5 px-4">Date</th>
                         <th className="py-3.5 px-4">Customer</th>
+                        <th className="py-3.5 px-4">Items & Color Variant</th>
                         <th className="py-3.5 px-4">Destination</th>
                         <th className="py-3.5 px-4 text-right">Total</th>
                         <th className="py-3.5 px-4">Payment</th>
                         <th className="py-3.5 px-4">Fulfillment Status</th>
-                        <th className="py-3.5 px-4 text-right">View</th>
+                        <th className="py-3.5 px-4 text-right">Pack / View</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5 font-medium">
@@ -740,6 +787,21 @@ export const AdminDashboardPage: React.FC = () => {
                             <td className="py-3 px-4">
                               <p className="font-bold text-white">{order.customer.name}</p>
                               <p className="text-[11px] text-steel-400">{order.customer.phone}</p>
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="space-y-1">
+                                {order.items.map((it) => (
+                                  <div key={it.id} className="text-[11px]">
+                                    <span className="font-semibold text-white">{it.product.name}</span>
+                                    <span className="text-steel-400 font-mono"> × {it.quantity}</span>
+                                    {it.selected_variant && (
+                                      <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-brand-accent/20 text-sky-200 border border-brand-accent/40 text-[10px] font-mono font-bold">
+                                        {it.selected_variant.variant_name}: {it.selected_variant.option_label}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
                             </td>
                             <td className="py-3 px-4 text-steel-300">
                               {order.shipping_address.city}, {order.shipping_address.state}
@@ -1389,27 +1451,201 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Color / Variant Options Editor */}
+              <div className="pt-2 border-t border-white/10 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <label className="font-bold uppercase tracking-wider text-brand-accent flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5" />
+                    <span>Color & Variant Options</span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-steel-400">Variant Label:</span>
+                    <input
+                      type="text"
+                      placeholder="e.g. Color"
+                      value={editingProduct.variants?.[0]?.name || 'Color'}
+                      onChange={(e) => {
+                        const existing = editingProduct.variants?.[0];
+                        setEditingProduct({
+                          ...editingProduct,
+                          variants: [
+                            {
+                              id: existing?.id || 'var-color',
+                              name: e.target.value,
+                              options: existing?.options || [],
+                            },
+                          ],
+                        });
+                      }}
+                      className="px-2.5 py-1 bg-[#0E1726] rounded-lg border border-steel-700 text-white text-xs w-32"
+                    />
+                  </div>
+                </div>
+
+                {/* Existing variant options */}
+                {editingProduct.variants?.[0]?.options && editingProduct.variants[0].options.length > 0 && (
+                  <div className="space-y-2">
+                    {editingProduct.variants[0].options.map((opt, idx) => (
+                      <div key={`${opt.value}-${idx}`} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#0E1726] p-2 rounded-xl border border-steel-700">
+                        <input
+                          type="text"
+                          value={opt.label}
+                          placeholder="Option (e.g. White)"
+                          onChange={(e) => {
+                            const label = e.target.value;
+                            const value = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `opt-${idx}`;
+                            const nextOpts = [...(editingProduct.variants?.[0]?.options || [])];
+                            nextOpts[idx] = { ...opt, label, value };
+                            setEditingProduct({
+                              ...editingProduct,
+                              variants: [
+                                {
+                                  id: editingProduct.variants?.[0]?.id || 'var-color',
+                                  name: editingProduct.variants?.[0]?.name || 'Color',
+                                  options: nextOpts,
+                                },
+                              ],
+                            });
+                          }}
+                          className="sm:col-span-4 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white"
+                        />
+                        <input
+                          type="number"
+                          value={opt.price_adjustment || 0}
+                          placeholder="+₹ Price"
+                          onChange={(e) => {
+                            const nextOpts = [...(editingProduct.variants?.[0]?.options || [])];
+                            nextOpts[idx] = { ...opt, price_adjustment: Number(e.target.value) || 0 };
+                            setEditingProduct({
+                              ...editingProduct,
+                              variants: [
+                                {
+                                  id: editingProduct.variants?.[0]?.id || 'var-color',
+                                  name: editingProduct.variants?.[0]?.name || 'Color',
+                                  options: nextOpts,
+                                },
+                              ],
+                            });
+                          }}
+                          className="sm:col-span-3 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white font-mono"
+                          title="Price adjustment in INR"
+                        />
+                        <select
+                          value={opt.image || ''}
+                          onChange={(e) => {
+                            const nextOpts = [...(editingProduct.variants?.[0]?.options || [])];
+                            nextOpts[idx] = { ...opt, image: e.target.value || undefined };
+                            setEditingProduct({
+                              ...editingProduct,
+                              variants: [
+                                {
+                                  id: editingProduct.variants?.[0]?.id || 'var-color',
+                                  name: editingProduct.variants?.[0]?.name || 'Color',
+                                  options: nextOpts,
+                                },
+                              ],
+                            });
+                          }}
+                          className="sm:col-span-4 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white text-[11px]"
+                        >
+                          <option value="">Default product photo</option>
+                          {editingProduct.images.map((img, i) => (
+                            <option key={i} value={img}>
+                              Photo #{i + 1} ({img.split('/').pop()?.slice(0, 24)})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextOpts = (editingProduct.variants?.[0]?.options || []).filter((_, i) => i !== idx);
+                            setEditingProduct({
+                              ...editingProduct,
+                              variants: nextOpts.length > 0
+                                ? [{ id: editingProduct.variants?.[0]?.id || 'var-color', name: editingProduct.variants?.[0]?.name || 'Color', options: nextOpts }]
+                                : [],
+                            });
+                          }}
+                          className="sm:col-span-1 text-steel-400 hover:text-red-400 p-1 justify-self-end"
+                          title="Remove option"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Add new variant option inline */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-[#0E1726]/70 p-2 rounded-xl border border-dashed border-steel-700">
+                  <input
+                    type="text"
+                    placeholder="Add color (e.g. White or Black)"
+                    value={newVariantLabel}
+                    onChange={(e) => setNewVariantLabel(e.target.value)}
+                    className="sm:col-span-4 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white"
+                  />
+                  <input
+                    type="number"
+                    placeholder="+₹ Adj (0)"
+                    value={newVariantPriceAdj || ''}
+                    onChange={(e) => setNewVariantPriceAdj(Number(e.target.value) || 0)}
+                    className="sm:col-span-3 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white font-mono"
+                  />
+                  <select
+                    value={newVariantImage}
+                    onChange={(e) => setNewVariantImage(e.target.value)}
+                    className="sm:col-span-3 px-2.5 py-1.5 bg-[#14233D] rounded-lg border border-steel-700 text-white text-[11px]"
+                  >
+                    <option value="">Link Photo (Optional)</option>
+                    {editingProduct.images.map((img, i) => (
+                      <option key={i} value={img}>
+                        Photo #{i + 1} ({img.split('/').pop()?.slice(0, 20)})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const label = newVariantLabel.trim();
+                      if (!label) return;
+                      const value = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `opt-${Date.now()}`;
+                      const existing = editingProduct.variants?.[0];
+                      setEditingProduct({
+                        ...editingProduct,
+                        variants: [
+                          {
+                            id: existing?.id || 'var-color',
+                            name: existing?.name || 'Color',
+                            options: [
+                              ...(existing?.options || []),
+                              {
+                                label,
+                                value,
+                                price_adjustment: newVariantPriceAdj || 0,
+                                image: newVariantImage || undefined,
+                              },
+                            ],
+                          },
+                        ],
+                      });
+                      setNewVariantLabel('');
+                      setNewVariantPriceAdj(0);
+                      setNewVariantImage('');
+                    }}
+                    className="sm:col-span-2 px-2.5 py-1.5 bg-brand-royal hover:bg-brand-accent text-white rounded-lg text-[11px] font-bold"
+                  >
+                    + Add Color
+                  </button>
+                </div>
+              </div>
+
               {/* Technical Specifications Key-Value rows */}
               <div className="pt-2 border-t border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="font-bold uppercase tracking-wider text-brand-accent">
-                    Engineering Specifications
+                    Specifications
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const specKey = prompt('Enter new specification name (e.g. "Tube Gauge", "Coating", "Load Capacity"):');
-                      if (specKey) {
-                        setEditingProduct({
-                          ...editingProduct,
-                          specifications: { ...editingProduct.specifications, [specKey]: '' },
-                        });
-                      }
-                    }}
-                    className="px-2 py-1 bg-white/10 hover:bg-white/20 text-white rounded text-[11px] font-semibold"
-                  >
-                    + Add Spec Row
-                  </button>
                 </div>
 
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -1440,6 +1676,40 @@ export const AdminDashboardPage: React.FC = () => {
                       </button>
                     </div>
                   ))}
+                </div>
+
+                {/* Inline Add Specification Row */}
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <input
+                    type="text"
+                    placeholder="Spec name (e.g. Frame, Type)"
+                    value={newSpecKey}
+                    onChange={(e) => setNewSpecKey(e.target.value)}
+                    className="sm:w-1/3 px-2.5 py-1.5 bg-[#0E1726] rounded-lg border border-dashed border-steel-700 text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Spec value (e.g. Powder-Coated Steel)"
+                    value={newSpecValue}
+                    onChange={(e) => setNewSpecValue(e.target.value)}
+                    className="flex-1 px-2.5 py-1.5 bg-[#0E1726] rounded-lg border border-dashed border-steel-700 text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const k = newSpecKey.trim();
+                      if (!k) return;
+                      setEditingProduct({
+                        ...editingProduct,
+                        specifications: { ...editingProduct.specifications, [k]: newSpecValue.trim() },
+                      });
+                      setNewSpecKey('');
+                      setNewSpecValue('');
+                    }}
+                    className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-[11px] font-semibold"
+                  >
+                    + Add Spec
+                  </button>
                 </div>
               </div>
 
@@ -1518,19 +1788,86 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-steel-300 mb-2">Order Items Snapshot</p>
-              <div className="divide-y divide-white/5 border border-white/10 rounded-xl overflow-hidden bg-[#0E1726]">
-                {viewingOrder.items.map((it) => (
-                  <div key={it.id} className="p-3 flex items-center justify-between text-xs">
-                    <div>
-                      <p className="font-bold text-white">{it.product.name}</p>
-                      <p className="text-[11px] text-steel-400">Qty: {it.quantity} × ₹{it.unit_price.toLocaleString('en-IN')}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-steel-300 mb-2">
+                Order Items & Packing Specifications
+              </p>
+              <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+                {viewingOrder.items.map((it) => {
+                  const matchedVariantImg =
+                    (it.selected_variant &&
+                      it.product.variants?.[0]?.options.find(
+                        (opt) => opt.label === it.selected_variant?.option_label
+                      )?.image) ||
+                    it.product.images[0];
+                  const specEntries = Object.entries(it.product.specifications || {}).filter(
+                    ([k, v]) => k && v && v.trim() !== ''
+                  );
+
+                  return (
+                    <div
+                      key={it.id}
+                      className="p-3.5 rounded-xl border border-white/10 bg-[#0E1726] space-y-3 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={matchedVariantImg}
+                            alt={it.product.name}
+                            className="w-14 h-14 object-contain rounded-lg bg-white p-1 border border-steel-700 flex-shrink-0"
+                          />
+                          <div className="space-y-1">
+                            <p className="font-bold text-white text-sm">{it.product.name}</p>
+                            <p className="text-[11px] font-mono text-steel-400">
+                              Model: {it.product.model} • SKU: {it.product.sku}
+                            </p>
+                            {it.selected_variant && (
+                              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-accent/20 border border-brand-accent/50 text-sky-200 font-mono text-[11px] font-bold">
+                                <span>PACK VARIANT:</span>
+                                <span className="text-white">
+                                  {it.selected_variant.variant_name}: {it.selected_variant.option_label}
+                                </span>
+                              </div>
+                            )}
+                            <p className="text-[11px] text-steel-300">
+                              Qty: <strong className="text-white">{it.quantity}</strong> × ₹{it.unit_price.toLocaleString('en-IN')}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="font-mono font-bold text-brand-accent text-sm whitespace-nowrap">
+                          ₹{it.line_total.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+
+                      {specEntries.length > 0 && (
+                        <div className="pt-2.5 border-t border-white/10">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-brand-accent font-bold mb-1.5">
+                            Packing Specifications
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                            {specEntries.map(([specKey, specVal]) => (
+                              <div
+                                key={specKey}
+                                className="bg-[#14233D] px-2.5 py-1.5 rounded-lg border border-white/5"
+                              >
+                                <span className="text-steel-400 font-semibold">{specKey}: </span>
+                                <span className="text-white">{specVal}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <span className="font-mono font-bold text-brand-accent">₹{it.line_total.toLocaleString('en-IN')}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
+
+            {viewingOrder.notes && (
+              <div className="p-3 bg-[#0E1726] rounded-xl border border-amber-500/30 text-xs">
+                <p className="font-bold text-amber-300 uppercase text-[10px] font-mono">Customer / Delivery Notes</p>
+                <p className="text-steel-200 mt-1">{viewingOrder.notes}</p>
+              </div>
+            )}
 
             <div className="p-3 bg-[#0E1726] rounded-xl border border-steel-700 flex justify-between items-center text-xs">
               <div>
@@ -1542,7 +1879,15 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-4 py-2 bg-brand-royal hover:bg-brand-accent text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Packing Slip</span>
+              </button>
               <button
                 onClick={() => setViewingOrder(null)}
                 className="px-5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold"

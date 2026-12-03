@@ -6,6 +6,7 @@ export interface ProductVariantOption {
   label: string;
   value: string;
   price_adjustment?: number;
+  image?: string;
 }
 
 export interface ProductVariant {

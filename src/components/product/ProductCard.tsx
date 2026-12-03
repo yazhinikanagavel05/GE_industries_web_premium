@@ -17,14 +17,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, 1);
+    const defaultVariant =
+      product.variants && product.variants.length > 0 && product.variants[0].options.length > 0
+        ? {
+            variant_name: product.variants[0].name,
+            option_label: product.variants[0].options[0].label,
+            price_adjustment: product.variants[0].options[0].price_adjustment || 0,
+          }
+        : undefined;
+    addToCart(product, 1, defaultVariant);
     burstFromElement(e.currentTarget);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
   };
 
-  const materialSpec = product.specifications['Material'] || product.specifications['Frame Material'] || 'Structural Mild Steel';
-  const loadCapacity = product.specifications['Tested Load Rating'] || product.specifications['Load Capacity'] || '120 KG Tested';
+  const materialSpec =
+    product.specifications['Material'] ||
+    product.specifications['Frame Material'] ||
+    product.specifications['Frame'] ||
+    'Powder-Coated Steel';
+  const loadCapacity =
+    product.specifications['Tested Load Rating'] ||
+    product.specifications['Load Capacity'] ||
+    product.specifications['Color Variants'] ||
+    product.specifications['Power Required'] ||
+    '';
 
   return (
     <motion.div
@@ -73,8 +90,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Engineering Spec Line */}
           <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-1">
             <span className="truncate">{materialSpec}</span>
-            <span className="text-slate-400">•</span>
-            <span className="font-semibold text-slate-600">{loadCapacity}</span>
+            {loadCapacity && (
+              <>
+                <span className="text-slate-400">•</span>
+                <span className="font-semibold text-slate-600 truncate">{loadCapacity}</span>
+              </>
+            )}
           </div>
 
           {/* Product Title */}

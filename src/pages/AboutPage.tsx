@@ -53,7 +53,7 @@ export const AboutPage: React.FC = () => {
       <div className="relative bg-[#071328] text-white py-20 px-4 sm:px-6 lg:px-8 border-b border-brand-accent/20 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            src="/images/products/manual-treadmill-white.jpg"
+            src="/images/products/dojo-manual-treadmill-white.jpg"
             alt="About GE Industries manufacturing facility"
             className="w-full h-full object-cover object-center opacity-25 filter contrast-125"
           />
@@ -106,7 +106,7 @@ export const AboutPage: React.FC = () => {
 
             <div className="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-xl border border-steel-200">
               <img
-                src="/images/products/stair-stepper-black-gym.jpg"
+                src="/images/brochure/page7_img3_1210x726.jpeg"
                 alt="GE Industries fitness equipment manufacturing"
                 className="w-full h-80 sm:h-96 object-cover"
               />

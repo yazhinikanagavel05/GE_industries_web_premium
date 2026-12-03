@@ -184,6 +184,13 @@ export const Footer: React.FC = () => {
             © {new Date().getFullYear()} GE Industries. All rights reserved. Gym Equipment Manufacturing, Karur, Tamil Nadu.
           </p>
           <div className="flex items-center gap-4 text-xs">
+            <Link
+              to="/admin"
+              className="text-steel-400 hover:text-brand-accent transition-colors font-medium"
+            >
+              Admin Portal
+            </Link>
+            <span className="text-steel-600">•</span>
             <span>
               Developed by{' '}
               <a

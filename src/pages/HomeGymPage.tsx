@@ -29,9 +29,9 @@ export const HomeGymPage: React.FC = () => {
       <div className="relative bg-brand-navy text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-brand-royal/40 overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-20">
           <img
-            src="/images/products/stair-stepper-white-gym.jpg"
-            alt="Home Gym Cardio Engineering"
-            className="w-full h-full object-cover"
+            src="/images/products/dojo-multipurpose-bench-3.jpg"
+            alt="Home Gym Cardio & Strength Equipment"
+            className="w-full h-full object-cover object-top"
           />
           <div className="absolute inset-0 bg-brand-navy/90" />
         </div>
@@ -184,11 +184,11 @@ export const HomeGymPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-[#F8FAFC] p-6 flex items-center justify-center">
               <img
-                src="/images/products/manual-treadmill-white.jpg"
-                alt="Compact home workout layout"
-                className="w-full h-80 object-cover"
+                src="/images/products/dojo-manual-treadmill-white-folded.jpg"
+                alt="Compact folding home workout equipment"
+                className="w-full h-80 object-contain"
               />
             </div>
           </div>

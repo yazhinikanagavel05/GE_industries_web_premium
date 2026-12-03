@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Shield, Lock, Mail, AlertCircle, Info, KeyRound } from 'lucide-react';
+import { useNavigate, useLocation, Link, Navigate } from 'react-router-dom';
+import { Shield, Lock, Mail, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
 export const AdminLoginPage: React.FC = () => {
@@ -10,25 +10,15 @@ export const AdminLoginPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  // Default credentials for convenience in testing / demo
-  const defaultEmail = import.meta.env.VITE_ADMIN_DEFAULT_EMAIL || 'admin@geindustries.com';
-  const defaultPassword = import.meta.env.VITE_ADMIN_DEFAULT_PASSWORD || 'geindustries2026';
 
   const from = (location.state as any)?.from?.pathname || '/admin';
 
   if (isAuthenticated) {
-    navigate(from, { replace: true });
-    return null;
+    return <Navigate to={from} replace />;
   }
-
-  const handleFillDemoCredentials = () => {
-    setEmail(defaultEmail);
-    setPassword(defaultPassword);
-    setErrorMsg('');
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,14 +99,22 @@ export const AdminLoginPage: React.FC = () => {
               <div className="relative">
                 <Lock className="w-4 h-4 text-steel-300 absolute left-3.5 top-3" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete="current-password"
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-brand-dark/80 text-white text-sm rounded-xl border border-steel-700 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent font-medium placeholder-steel-400"
+                  className="w-full pl-10 pr-10 py-2.5 bg-brand-dark/80 text-white text-sm rounded-xl border border-steel-700 focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent font-medium placeholder-steel-400"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-2.5 p-0.5 text-steel-400 hover:text-white transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -136,22 +134,7 @@ export const AdminLoginPage: React.FC = () => {
           <div className="mt-5 p-3.5 rounded-xl bg-white/[0.08] border border-white/15 text-xs text-slate-200 leading-relaxed shadow-sm">
             <span className="text-white font-bold block mb-1 text-xs tracking-wide">Strict Access Policy</span>
             <p className="text-slate-200 leading-relaxed text-[12px]">
-              Public registration is permanently disabled. Administrator credentials are provisioned exclusively via secure factory environment keys or verified database policy.
-            </p>
-          </div>
-
-          {/* Quick Demo Credentials Autofill Helper */}
-          <div className="mt-5 pt-4 border-t border-brand-royal/30 text-center">
-            <button
-              type="button"
-              onClick={handleFillDemoCredentials}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 text-brand-accent rounded-lg text-xs font-semibold transition-colors border border-white/10"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Verified Demo Credentials</span>
-            </button>
-            <p className="text-xs text-steel-300 mt-2 font-mono">
-              Role: <span className="text-emerald-400 font-bold">superadmin</span> • User: <span className="text-white font-medium">{defaultEmail}</span>
+              Public registration is permanently disabled. Administrator credentials are verified via encrypted session tokens with automatic lockout protection after 5 failed attempts.
             </p>
           </div>
         </div>

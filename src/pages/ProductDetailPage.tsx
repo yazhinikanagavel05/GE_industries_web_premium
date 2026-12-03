@@ -147,7 +147,11 @@ export const ProductDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left Column: Image Gallery (7 cols) */}
           <div className="lg:col-span-7">
-            <ImageGallery images={product.images} productName={product.name} />
+            <ImageGallery
+              images={product.images}
+              productName={product.name}
+              selectedImage={selectedVariantObj?.image}
+            />
           </div>
 
           {/* Right Column: Purchasing & Info (5 cols) */}

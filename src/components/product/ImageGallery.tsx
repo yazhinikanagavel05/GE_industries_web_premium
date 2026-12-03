@@ -1,14 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ImageGalleryProps {
   images: string[];
   productName: string;
+  selectedImage?: string;
 }
 
-export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, productName }) => {
+export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, productName, selectedImage }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [zoomStyle, setZoomStyle] = useState({ display: 'none', backgroundPosition: '0% 0%' });
+
+  useEffect(() => {
+    if (selectedImage) {
+      const idx = images.indexOf(selectedImage);
+      if (idx !== -1) {
+        setSelectedIdx(idx);
+        return;
+      }
+    }
+    setSelectedIdx(0);
+  }, [images, selectedImage]);
 
   const activeImage = images[selectedIdx] || '/brand/logo.png';
 

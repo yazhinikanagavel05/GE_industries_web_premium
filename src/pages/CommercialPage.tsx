@@ -110,7 +110,7 @@ export const CommercialPage: React.FC = () => {
       <div className="relative bg-brand-navy text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-brand-royal/40 overflow-hidden">
         <div className="absolute inset-0 z-0 opacity-20">
           <img
-            src="/images/products/manual-treadmill-black.jpg"
+            src="/images/brochure/page7_img3_1210x726.jpeg"
             alt="Commercial fitness manufacturing"
             className="w-full h-full object-cover"
           />
