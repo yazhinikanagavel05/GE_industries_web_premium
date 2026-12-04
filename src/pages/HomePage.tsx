@@ -19,7 +19,6 @@ import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/product/ProductCard';
 import { BulkEnquiryModal } from '../components/enquiry/BulkEnquiryModal';
 import { TechnicalCornerMarks, SteelMeasurementTicks, SteelPlateRings } from '../components/common/EngineeringAccents';
-import { TiltCard } from '../components/motion/TiltCard';
 import { HeroParticles } from '../components/motion/HeroParticles';
 import { ParallaxLayer } from '../components/motion/ParallaxLayer';
 import { RotatingPlate, BarbellDivider } from '../components/motion/GraphicAccents';
@@ -130,9 +129,9 @@ export const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-brand-light text-brand-charcoal overflow-x-hidden">
       {/* ========================================================================= */}
-      {/* 1. HERO SECTION — CINEMATIC, ASYMMETRICAL & PRODUCT-FOCUSED               */}
+      {/* 1. HERO SECTION — BALANCED ALIGNMENT, CLEAN TYPOGRAPHY & LARGE SHOWCASE   */}
       {/* ========================================================================= */}
-      <section className="relative noise-overlay bg-[#071328] text-white overflow-hidden pt-8 pb-10 sm:pt-12 sm:pb-12 border-b border-brand-accent/20">
+      <section className="relative noise-overlay bg-[#071328] text-white overflow-hidden pt-5 pb-7 sm:pt-6 sm:pb-8 border-b border-brand-accent/20">
         {/* Real Gym Equipment Atmospheric Background */}
         <div className="absolute inset-0 z-0">
           <img
@@ -164,19 +163,19 @@ export const HomePage: React.FC = () => {
         </ParallaxLayer>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Bold Typography & Actions (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column: Balanced Typography & Actions (6 cols) */}
+            <div className="lg:col-span-6 space-y-4 sm:space-y-5">
               {/* Badge with pulse */}
               <motion.div
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-brand-accent/40 backdrop-blur-md text-white text-xs font-semibold shadow-md"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-brand-accent/40 backdrop-blur-md text-white text-[11px] font-semibold shadow-md"
               >
                 <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
-                <span className="tracking-wide font-mono text-[11px] uppercase">
-                  Gym Equipment Manufacturing • Karur, Tamil Nadu
+                <span className="tracking-wider font-mono text-[11px] uppercase">
+                  Karur, Tamil Nadu • Direct Factory
                 </span>
               </motion.div>
 
@@ -185,7 +184,7 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl sm:text-6xl lg:text-7xl font-display font-black tracking-tight text-white leading-[1.05]"
+                className="text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.15rem] font-display font-black tracking-tight text-white leading-[1.06]"
               >
                 YOUR STRENGTH. <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-brand-accent to-sky-300 bg-[length:200%_auto] animate-gradient-x">
@@ -198,7 +197,7 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-lg sm:text-2xl font-display font-bold text-sky-200 tracking-normal"
+                className="text-base sm:text-lg lg:text-[1.18rem] font-display font-bold text-sky-200 tracking-normal leading-snug"
               >
                 Built for Home Gyms. Made for Commercial Fitness.
               </motion.p>
@@ -208,9 +207,9 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
-                className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl font-normal"
+                className="text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-lg font-normal"
               >
-                Explore practical gym equipment solutions for your personal workout space or commercial fitness facility. Heavy-duty mild steel engineering fabricated in Karur for lasting strength across India.
+                Heavy-duty mild steel gym equipment fabricated in Karur for lasting strength across India.
               </motion.p>
 
               {/* CTA Buttons */}
@@ -218,19 +217,19 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1"
               >
                 <Link
                   to="/shop"
-                  className="px-8 py-4 bg-brand-accent hover:bg-blue-500 text-white font-bold rounded-2xl text-center shadow-lg shadow-brand-accent/30 hover:shadow-brand-accent/50 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider group transform hover:-translate-y-0.5 active:translate-y-0"
+                  className="h-11 px-6 bg-brand-accent hover:bg-blue-500 text-white font-bold rounded-xl text-center shadow-lg shadow-brand-accent/30 hover:shadow-brand-accent/50 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider group transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   <span>Explore Equipment</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
 
                 <button
                   onClick={() => setIsBulkModalOpen(true)}
-                  className="px-7 py-4 bg-white/10 hover:bg-white/15 text-white font-bold rounded-2xl text-center border border-white/20 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider backdrop-blur-md transform hover:-translate-y-0.5 active:translate-y-0"
+                  className="h-11 px-6 bg-white/10 hover:bg-white/15 text-white font-bold rounded-xl text-center border border-white/20 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-wider backdrop-blur-md transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   <Building2 className="w-4 h-4 text-brand-accent" />
                   <span>Bulk Order Enquiry</span>
@@ -242,40 +241,39 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.8, delay: 0.55 }}
-                className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-white/10"
               >
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.08]">
-                  <p className="text-brand-accent font-black text-lg font-display">MILD STEEL</p>
-                  <p className="text-slate-400 text-[11px] mt-0.5">Heavy-Gauge Tube</p>
+                <div className="flex flex-col justify-center px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.09]">
+                  <p className="text-brand-accent font-black text-sm sm:text-[15px] font-display tracking-wide leading-tight">MILD STEEL</p>
+                  <p className="text-slate-300/80 text-[11px] mt-0.5 leading-tight">Heavy-Gauge</p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.08]">
-                  <p className="text-white font-black text-lg font-display">250 KG</p>
-                  <p className="text-slate-400 text-[11px] mt-0.5">Tested Load Rating</p>
+                <div className="flex flex-col justify-center px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.09]">
+                  <p className="text-white font-black text-sm sm:text-[15px] font-display tracking-wide leading-tight">250 KG</p>
+                  <p className="text-slate-300/80 text-[11px] mt-0.5 leading-tight">Load Rating</p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.08]">
-                  <p className="text-white font-black text-lg font-display">KARUR, TN</p>
-                  <p className="text-slate-400 text-[11px] mt-0.5">Direct Fabrication</p>
+                <div className="flex flex-col justify-center px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.09]">
+                  <p className="text-white font-black text-sm sm:text-[15px] font-display tracking-wide leading-tight">KARUR, TN</p>
+                  <p className="text-slate-300/80 text-[11px] mt-0.5 leading-tight">Fabrication</p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.08]">
-                  <p className="text-emerald-400 font-black text-lg font-display">PAN-INDIA</p>
-                  <p className="text-slate-400 text-[11px] mt-0.5">Freight Delivery</p>
+                <div className="flex flex-col justify-center px-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 spotlight spotlight-dark transition-colors duration-300 hover:border-brand-accent/40 hover:bg-white/[0.09]">
+                  <p className="text-emerald-400 font-black text-sm sm:text-[15px] font-display tracking-wide leading-tight">PAN-INDIA</p>
+                  <p className="text-slate-300/80 text-[11px] mt-0.5 leading-tight">Freight Delivery</p>
                 </div>
               </motion.div>
             </div>
 
-            {/* Right Column: Floating Flagship Showcase Card (5 cols) */}
+            {/* Right Column: Aligned Flagship Product Showcase Card (6 cols) */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 24 }}
+              initial={{ opacity: 0, scale: 0.96, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="lg:col-span-5 relative"
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="lg:col-span-6 relative"
             >
-              <TiltCard>
-              <div className="relative rounded-3xl bg-gradient-to-b from-white/15 via-white/5 to-white/10 p-6 sm:p-7 backdrop-blur-xl border border-white/20 shadow-2xl animate-float">
+              <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-b from-white/15 via-white/5 to-white/10 p-4 sm:p-5 backdrop-blur-xl border border-white/20 hover:border-brand-accent/40 transition-colors duration-300 shadow-2xl">
                 <TechnicalCornerMarks />
                 
                 {/* Header Tag - Dynamically changes with active showcase product */}
-                <div className="flex items-center justify-between mb-4 h-7">
+                <div className="flex items-center justify-between mb-3 h-6">
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={`badge-${activeProduct.model}`}
@@ -295,30 +293,30 @@ export const HomePage: React.FC = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.3 }}
-                      className="text-xs font-mono font-bold text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded border border-amber-500/30"
+                      className="text-[11px] font-mono font-bold text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded border border-amber-500/30"
                     >
                       Model: {activeProduct.model}
                     </motion.span>
                   </AnimatePresence>
                 </div>
 
-                {/* Clean Product Studio Render Container with Synchronized Auto-Changing Images */}
-                <div className="relative rounded-2xl bg-gradient-to-b from-slate-100 to-white p-6 aspect-[4/3] flex items-center justify-center overflow-hidden shadow-inner border border-white/60">
+                {/* Large Product Studio Render Container with Synchronized Auto-Changing Images */}
+                <div className="relative rounded-2xl bg-white p-2.5 sm:p-3 h-[250px] sm:h-[300px] lg:h-[330px] flex items-center justify-center overflow-hidden shadow-inner border border-white/80">
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={activeProduct.src}
                       src={activeProduct.src}
                       alt={activeProduct.alt}
-                      initial={{ opacity: 0, scale: 0.94 }}
+                      initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.04 }}
+                      exit={{ opacity: 0, scale: 1.03 }}
                       transition={{ duration: 0.45, ease: 'easeInOut' }}
-                      className="max-h-full max-w-full object-contain filter drop-shadow-xl"
+                      className="w-full h-full object-contain"
                     />
                   </AnimatePresence>
 
                   {/* Slide Progress Dots */}
-                  <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 z-10 bg-black/45 backdrop-blur-md px-2 py-1 rounded-full border border-white/20">
+                  <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 z-10 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
                     {showcaseProducts.map((p, dotIdx) => (
                       <button
                         key={p.model}
@@ -340,15 +338,15 @@ export const HomePage: React.FC = () => {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 6 }}
                       transition={{ duration: 0.3 }}
-                      className="absolute bottom-2.5 left-3 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-brand-navy/90 text-white z-10 shadow"
+                      className="absolute bottom-2.5 left-3 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-brand-navy/90 text-white z-10 shadow"
                     >
                       {activeProduct.categoryTag}
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                {/* Card Specs Summary - Dynamically changes with active product */}
-                <div className="mt-4 min-h-[148px]">
+                {/* Compact Card Summary - Dynamically changes with active product */}
+                <div className="mt-3.5">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`info-${activeProduct.model}`}
@@ -358,33 +356,22 @@ export const HomePage: React.FC = () => {
                       transition={{ duration: 0.35 }}
                       className="space-y-3"
                     >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="text-lg font-bold text-white font-display">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <h4 className="text-base sm:text-lg font-bold text-white font-display leading-tight truncate">
                             {activeProduct.title}
                           </h4>
-                          <p className="text-xs text-slate-300">{activeProduct.subtitle}</p>
+                          <p className="text-xs text-slate-300 truncate mt-0.5">{activeProduct.subtitle}</p>
                         </div>
-                        <div className="text-right">
-                          <span className="text-xl font-bold font-display text-brand-accent">{activeProduct.price}</span>
+                        <div className="text-right shrink-0">
+                          <span className="text-lg sm:text-xl font-bold font-display text-brand-accent">{activeProduct.price}</span>
                           <span className="block text-[10px] text-slate-400">{activeProduct.priceLabel}</span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300 pt-2 border-t border-white/10">
-                        <span className="flex items-center gap-1.5 truncate">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span className="truncate">{activeProduct.highlight1}</span>
-                        </span>
-                        <span className="flex items-center gap-1.5 truncate">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span className="truncate">{activeProduct.highlight2}</span>
-                        </span>
-                      </div>
-
                       <Link
                         to={activeProduct.linkUrl}
-                        className="w-full mt-2 py-3 bg-white hover:bg-slate-100 text-brand-navy font-bold rounded-xl text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow"
+                        className="w-full py-2.5 bg-white hover:bg-slate-100 text-brand-navy font-bold rounded-xl text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow"
                       >
                         <span>View Specifications</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -393,7 +380,6 @@ export const HomePage: React.FC = () => {
                   </AnimatePresence>
                 </div>
               </div>
-              </TiltCard>
             </motion.div>
           </div>
         </div>
