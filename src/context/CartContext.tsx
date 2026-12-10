@@ -3,6 +3,7 @@ import { Product } from '../types/product';
 import { CartItem, CartState } from '../types/cart';
 import { SiteSettings } from '../types/settings';
 import { INITIAL_SETTINGS } from '../services/seedData';
+import { syncProductSeedUpdates } from '../services/storageService';
 
 interface CartContextType {
   cart: CartState;
@@ -27,7 +28,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
+      if (!stored) return [];
+      const parsed = JSON.parse(stored) as CartItem[];
+      return parsed.map((item) => {
+        const syncedProduct = syncProductSeedUpdates(item.product, true);
+        if (syncedProduct === item.product) return item;
+        const unitPrice = syncedProduct.price + (item.selected_variant?.price_adjustment || 0);
+        return {
+          ...item,
+          product: syncedProduct,
+          unit_price: unitPrice,
+          line_total: item.quantity * unitPrice,
+        };
+      });
     } catch {
       return [];
     }

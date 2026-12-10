@@ -5,6 +5,7 @@ import { ShoppingBag, ArrowRight, Check, Eye } from 'lucide-react';
 import { Product } from '../../types/product';
 import { useCart } from '../../context/CartContext';
 import { burstFromElement } from '../motion/cartBurst';
+import { getDiscountInfo } from '../../utils/pricing';
 
 interface ProductCardProps {
   product: Product;
@@ -43,6 +44,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     product.specifications['Power Required'] ||
     '';
 
+  const { hasDiscount, fixedPrice, discountPercent } = getDiscountInfo(
+    product.price,
+    product.sale_price
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -74,6 +80,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="max-h-full max-w-full object-contain transition-transform duration-700 ease-out group-hover:scale-110 group-hover:-rotate-1 drop-shadow-sm group-hover:drop-shadow-xl"
           loading="lazy"
         />
+
+        {hasDiscount && (
+          <span className="absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[11px] font-black tracking-wide uppercase shadow-lg shadow-orange-500/30">
+            {discountPercent}% OFF
+          </span>
+        )}
 
         {/* View Details Subtle Overlay */}
         <div className="absolute inset-0 bg-brand-navy/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
@@ -114,14 +126,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Price & Action Row */}
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
           <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-display font-black text-brand-navy tracking-tight">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span
+                className={`text-xl font-display font-black tracking-tight ${
+                  hasDiscount ? 'text-emerald-600' : 'text-brand-navy'
+                }`}
+              >
                 ₹{product.price.toLocaleString('en-IN')}
               </span>
-              {product.sale_price && product.sale_price > product.price && (
-                <span className="text-xs text-slate-400 line-through font-medium">
-                  ₹{product.sale_price.toLocaleString('en-IN')}
-                </span>
+              {hasDiscount && fixedPrice && (
+                <>
+                  <span className="text-xs text-slate-400/80 line-through decoration-slate-400/80 font-medium">
+                    ₹{fixedPrice.toLocaleString('en-IN')}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-orange-500/15 text-orange-600 text-[10px] font-extrabold tracking-wide uppercase border border-orange-500/25">
+                    {discountPercent}% OFF
+                  </span>
+                </>
               )}
             </div>
             <span className="text-[10px] text-slate-400 block font-medium">Excl. Freight & GST</span>

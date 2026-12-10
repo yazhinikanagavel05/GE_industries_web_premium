@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, ArrowRight, Tag } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { getDiscountInfo } from '../../utils/pricing';
 import { Product } from '../../types/product';
 
 interface SearchModalProps {
@@ -128,28 +129,46 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                       Quick Products
                     </p>
                     <div className="space-y-2">
-                      {products.slice(0, 4).map((p) => (
-                        <div
-                          key={p.id}
-                          onClick={() => handleSelect(p.slug)}
-                          className="flex items-center justify-between p-2.5 rounded-xl hover:bg-brand-light cursor-pointer group transition-colors"
-                        >
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={p.images[0]}
-                              alt={p.name}
-                              className="w-12 h-12 object-contain bg-white rounded-lg p-1 border border-steel-100"
-                            />
-                            <div>
-                              <p className="font-semibold text-brand-navy group-hover:text-brand-accent transition-colors">
-                                {p.name}
-                              </p>
-                              <p className="text-xs text-steel-500">Model: {p.model} • ₹{p.price.toLocaleString('en-IN')}</p>
+                      {products.slice(0, 4).map((p) => {
+                        const discount = getDiscountInfo(p.price, p.sale_price);
+                        return (
+                          <div
+                            key={p.id}
+                            onClick={() => handleSelect(p.slug)}
+                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-brand-light cursor-pointer group transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={p.images[0]}
+                                alt={p.name}
+                                className="w-12 h-12 object-contain bg-white rounded-lg p-1 border border-steel-100"
+                              />
+                              <div>
+                                <p className="font-semibold text-brand-navy group-hover:text-brand-accent transition-colors">
+                                  {p.name}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-steel-500">
+                                  <span>Model: {p.model} •</span>
+                                  <span className={`font-bold ${discount.hasDiscount ? 'text-emerald-600' : 'text-steel-600'}`}>
+                                    ₹{p.price.toLocaleString('en-IN')}
+                                  </span>
+                                  {discount.hasDiscount && discount.fixedPrice && (
+                                    <>
+                                      <span className="text-[11px] text-slate-400 line-through">
+                                        ₹{discount.fixedPrice.toLocaleString('en-IN')}
+                                      </span>
+                                      <span className="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 text-[10px] font-extrabold uppercase">
+                                        {discount.discountPercent}% OFF
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
                             </div>
+                            <ArrowRight className="w-4 h-4 text-steel-400 group-hover:text-brand-accent transition-colors" />
                           </div>
-                          <ArrowRight className="w-4 h-4 text-steel-400 group-hover:text-brand-accent transition-colors" />
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -158,36 +177,51 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   <p className="text-xs font-semibold tracking-wider uppercase text-steel-500 mb-2">
                     Found {results.length} Matching Equipment
                   </p>
-                  {results.map((p) => (
-                    <div
-                      key={p.id}
-                      onClick={() => handleSelect(p.slug)}
-                      className="flex items-center justify-between p-3 rounded-xl hover:bg-brand-light cursor-pointer group transition-colors border border-transparent hover:border-steel-200"
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={p.images[0]}
-                          alt={p.name}
-                          className="w-14 h-14 object-contain bg-white rounded-lg p-1 border border-steel-200"
-                        />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-brand-navy group-hover:text-brand-accent transition-colors">
-                              {p.name}
-                            </h4>
-                            <span className="text-xs px-2 py-0.5 rounded font-mono bg-steel-100 text-steel-700">
-                              {p.model}
-                            </span>
+                  {results.map((p) => {
+                    const discount = getDiscountInfo(p.price, p.sale_price);
+                    return (
+                      <div
+                        key={p.id}
+                        onClick={() => handleSelect(p.slug)}
+                        className="flex items-center justify-between p-3 rounded-xl hover:bg-brand-light cursor-pointer group transition-colors border border-transparent hover:border-steel-200"
+                      >
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="w-14 h-14 object-contain bg-white rounded-lg p-1 border border-steel-200"
+                          />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold text-brand-navy group-hover:text-brand-accent transition-colors">
+                                {p.name}
+                              </h4>
+                              <span className="text-xs px-2 py-0.5 rounded font-mono bg-steel-100 text-steel-700">
+                                {p.model}
+                              </span>
+                            </div>
+                            <p className="text-xs text-steel-600 line-clamp-1">{p.short_description}</p>
+                            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                              <span className={`text-xs font-extrabold ${discount.hasDiscount ? 'text-emerald-600' : 'text-brand-royal'}`}>
+                                ₹{p.price.toLocaleString('en-IN')}
+                              </span>
+                              {discount.hasDiscount && discount.fixedPrice && (
+                                <>
+                                  <span className="text-[11px] text-slate-400 line-through">
+                                    ₹{discount.fixedPrice.toLocaleString('en-IN')}
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-600 text-[10px] font-extrabold uppercase">
+                                    {discount.discountPercent}% OFF
+                                  </span>
+                                </>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-xs text-steel-600 line-clamp-1">{p.short_description}</p>
-                          <p className="text-xs font-bold text-brand-royal mt-0.5">
-                            ₹{p.price.toLocaleString('en-IN')}
-                          </p>
                         </div>
+                        <ArrowRight className="w-5 h-5 text-steel-400 group-hover:text-brand-accent transition-transform group-hover:translate-x-1" />
                       </div>
-                      <ArrowRight className="w-5 h-5 text-steel-400 group-hover:text-brand-accent transition-transform group-hover:translate-x-1" />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-8">

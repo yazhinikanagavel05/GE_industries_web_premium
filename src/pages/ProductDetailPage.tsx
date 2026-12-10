@@ -23,6 +23,7 @@ import { SpecTable } from '../components/product/SpecTable';
 import { ProductCard } from '../components/product/ProductCard';
 import { BulkEnquiryModal } from '../components/enquiry/BulkEnquiryModal';
 import { burstFromElement } from '../components/motion/cartBurst';
+import { getDiscountInfo } from '../utils/pricing';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -78,6 +79,10 @@ export const ProductDetailPage: React.FC = () => {
   );
 
   const finalUnitPrice = product.price + (selectedVariantObj?.price_adjustment || 0);
+  const { hasDiscount, fixedPrice, discountPercent } = getDiscountInfo(
+    finalUnitPrice,
+    product.sale_price
+  );
 
   const handleAddToCart = (e?: React.MouseEvent<HTMLElement>) => {
     burstFromElement(e?.currentTarget);
@@ -195,19 +200,28 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             {/* Price block */}
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-baseline justify-between">
+            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-display font-black text-brand-navy tracking-tight">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span
+                    className={`text-3xl sm:text-4xl font-display font-black tracking-tight ${
+                      hasDiscount ? 'text-emerald-600' : 'text-brand-navy'
+                    }`}
+                  >
                     ₹{finalUnitPrice.toLocaleString('en-IN')}
                   </span>
-                  {product.sale_price && product.sale_price > finalUnitPrice && (
-                    <span className="text-sm text-slate-400 line-through">
-                      ₹{product.sale_price.toLocaleString('en-IN')}
-                    </span>
+                  {hasDiscount && fixedPrice && (
+                    <>
+                      <span className="text-base text-slate-400/80 line-through decoration-slate-400/80 font-medium">
+                        ₹{fixedPrice.toLocaleString('en-IN')}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black tracking-wide uppercase shadow-md shadow-orange-500/25">
+                        {discountPercent}% OFF
+                      </span>
+                    </>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 mt-1">
                   Excl. GST & heavy freight delivery from Karur factory
                 </p>
               </div>
@@ -470,9 +484,25 @@ export const ProductDetailPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <span className="text-xl font-display font-black text-brand-navy">
-                    ₹{finalUnitPrice.toLocaleString('en-IN')}
-                  </span>
+                  <div className="flex items-center justify-end gap-2">
+                    {hasDiscount && (
+                      <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-black uppercase tracking-wide shadow-sm">
+                        {discountPercent}% OFF
+                      </span>
+                    )}
+                    {hasDiscount && fixedPrice && (
+                      <span className="text-xs text-slate-400/80 line-through decoration-slate-400/80 font-medium">
+                        ₹{fixedPrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    <span
+                      className={`text-xl font-display font-black ${
+                        hasDiscount ? 'text-emerald-600' : 'text-brand-navy'
+                      }`}
+                    >
+                      ₹{finalUnitPrice.toLocaleString('en-IN')}
+                    </span>
+                  </div>
                   <span className="text-[10px] text-slate-400 block font-medium">Excl. GST & Freight</span>
                 </div>
                 <button

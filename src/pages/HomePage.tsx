@@ -22,6 +22,7 @@ import { TechnicalCornerMarks, SteelMeasurementTicks, SteelPlateRings } from '..
 import { HeroParticles } from '../components/motion/HeroParticles';
 import { ParallaxLayer } from '../components/motion/ParallaxLayer';
 import { RotatingPlate, BarbellDivider } from '../components/motion/GraphicAccents';
+import { getDiscountInfo } from '../utils/pricing';
 
 export const HomePage: React.FC = () => {
   const { products, categories } = useStore();
@@ -33,11 +34,13 @@ export const HomePage: React.FC = () => {
       src: '/images/products/dojo-manual-treadmill-white.jpg',
       alt: 'DoJo Manual Treadmill (White)',
       model: 'DoJo-MT',
+      slug: 'dojo-manual-treadmill',
       badge: 'Self-Powered Manual Treadmill',
       title: 'DoJo Manual Treadmill',
       subtitle: 'Zero-Electricity Folding Walking Treadmill',
       categoryTag: 'Manual Cardio • White & Black Variants',
-      price: '₹8,200',
+      priceNum: 4100,
+      fixedPriceNum: 8200,
       priceLabel: 'Direct Factory Price',
       highlight1: '100% Non-Motorized Self-Paced Drive',
       highlight2: 'Compact Upright Folding Steel Frame',
@@ -47,11 +50,13 @@ export const HomePage: React.FC = () => {
       src: '/images/products/dojo-stair-climber-black.jpg',
       alt: 'DOJO Stair Climber (Black)',
       model: 'DoJo-SC',
+      slug: 'dojo-stair-climber',
       badge: 'Vertical Cardio Stepper',
       title: 'DOJO Stair Climber',
       subtitle: 'Height-Adjustable Vertical Stepper',
       categoryTag: 'Stair Climber • Black & White Variants',
-      price: '₹6,500',
+      priceNum: 3575,
+      fixedPriceNum: 6500,
       priceLabel: 'Direct Factory Price',
       highlight1: 'Adjustable Ergonomic Handlebar',
       highlight2: 'Non-Slip Textured Foot Pedals',
@@ -61,25 +66,29 @@ export const HomePage: React.FC = () => {
       src: '/images/products/dojo-multipurpose-bench-1.jpg',
       alt: 'DOJO Adjustable Multipurpose Bench',
       model: 'DoJo-MB',
+      slug: 'dojo-adjustable-multipurpose-bench',
       badge: 'Home Strength Essential',
       title: 'DOJO Adjustable Multipurpose Bench',
       subtitle: 'Incline, Flat & Decline Workout Bench',
       categoryTag: 'Strength Bench • Foam Leg Rollers',
-      price: '₹4,200',
+      priceNum: 1470,
+      fixedPriceNum: 4200,
       priceLabel: 'Direct Factory Price',
       highlight1: 'Multi-Position Adjustable Backrest',
       highlight2: 'Thick High-Density Cushioned Pads',
       linkUrl: '/product/dojo-adjustable-multipurpose-bench',
     },
     {
-      src: '/images/products/sb-care-workout-bench-1.jpg',
+      src: '/images/products/sb-care-workout-bench-1.jpg?v=20261210',
       alt: 'SB Care Workout Bench',
       model: 'SB-Care',
+      slug: 'sb-care-workout-bench',
       badge: 'Core & Upper Body Bench',
       title: 'SB Care Workout Bench',
       subtitle: 'Multi-Position Core & Weight Bench',
       categoryTag: 'Workout Bench • Support Handlebar',
-      price: '₹4,800',
+      priceNum: 1920,
+      fixedPriceNum: 4800,
       priceLabel: 'Direct Factory Price',
       highlight1: 'Integrated Curved Support Handlebar',
       highlight2: 'Dual Cushioned Foam Leg Rollers',
@@ -89,11 +98,13 @@ export const HomePage: React.FC = () => {
       src: '/images/products/dojo-manual-treadmill-black.jpg',
       alt: 'DoJo Manual Treadmill (Black)',
       model: 'DoJo-MT-BLK',
+      slug: 'dojo-manual-treadmill',
       badge: 'Matte Black Finish',
       title: 'DoJo Manual Treadmill (Black)',
       subtitle: 'Space-Saving Home Walking Treadmill',
       categoryTag: 'Zero Power • Heavy-Duty Steel',
-      price: '₹8,200',
+      priceNum: 4100,
+      fixedPriceNum: 8200,
       priceLabel: 'Direct Factory Price',
       highlight1: 'Supportive Wrap-Around Handrails',
       highlight2: 'Available in White & Black Finishes',
@@ -113,6 +124,12 @@ export const HomePage: React.FC = () => {
   }, [showcaseProducts.length]);
 
   const activeProduct = showcaseProducts[currentShowcaseIdx];
+  const matchedStoreProduct = products.find((p) => p.slug === activeProduct.slug);
+  const activePrice = matchedStoreProduct ? matchedStoreProduct.price : activeProduct.priceNum;
+  const activeFixedPrice = matchedStoreProduct
+    ? matchedStoreProduct.sale_price
+    : activeProduct.fixedPriceNum;
+  const activeDiscount = getDiscountInfo(activePrice, activeFixedPrice);
 
   // Marquee ticker items
   const tickerItems = [
@@ -364,7 +381,21 @@ export const HomePage: React.FC = () => {
                           <p className="text-xs text-slate-300 truncate mt-0.5">{activeProduct.subtitle}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-lg sm:text-xl font-bold font-display text-brand-accent">{activeProduct.price}</span>
+                          <div className="flex items-center justify-end gap-2">
+                            {activeDiscount.hasDiscount && (
+                              <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-black uppercase tracking-wide shadow-md shadow-orange-500/30">
+                                {activeDiscount.discountPercent}% OFF
+                              </span>
+                            )}
+                            {activeDiscount.hasDiscount && activeDiscount.fixedPrice && (
+                              <span className="text-xs text-slate-400/75 line-through font-medium">
+                                ₹{activeDiscount.fixedPrice.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                            <span className="text-lg sm:text-xl font-black font-display text-emerald-400">
+                              ₹{activePrice.toLocaleString('en-IN')}
+                            </span>
+                          </div>
                           <span className="block text-[10px] text-slate-400">{activeProduct.priceLabel}</span>
                         </div>
                       </div>

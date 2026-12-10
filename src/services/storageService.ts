@@ -13,7 +13,8 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { verifyAdminSession, AdminRole } from '../context/AdminAuthContext';
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'ge_ind_products_v6',
+  PRODUCTS: 'ge_ind_products_v8',
+  LEGACY_PRODUCTS: ['ge_ind_products_v7', 'ge_ind_products_v6'],
   CATEGORIES: 'ge_ind_categories_v3',
   ORDERS: 'ge_ind_orders_v2',
   ENQUIRIES: 'ge_ind_enquiries_v2',
@@ -21,6 +22,43 @@ const STORAGE_KEYS = {
   CART: 'ge_ind_cart_v1',
   ADMIN_AUTH: 'ge_ind_admin_auth_v1',
 };
+
+const SB_CARE_PRODUCT_ID = 'prod-sb-care-workout-bench';
+const LEGACY_SB_CARE_IMAGES = new Set([
+  '/images/products/sb-care-workout-bench-1.jpg',
+  '/images/products/sb-care-workout-bench-2.jpg',
+  '/images/products/sb-care-workout-bench-3.jpg',
+]);
+
+const SEED_PRODUCT_MAP = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
+
+export function syncProductSeedUpdates(product: Product, syncPricing = false): Product {
+  const seed = SEED_PRODUCT_MAP.get(product.id);
+  if (!seed) return product;
+
+  let next = product;
+
+  if (
+    product.id === SB_CARE_PRODUCT_ID &&
+    product.images.some((img) => LEGACY_SB_CARE_IMAGES.has(img))
+  ) {
+    next = { ...next, images: seed.images };
+  }
+
+  if (syncPricing && seed.sale_price && !product.sale_price) {
+    next = {
+      ...next,
+      price: seed.price,
+      sale_price: seed.sale_price,
+    };
+  }
+
+  return next;
+}
+
+function syncProductList(products: Product[], syncPricing = false): Product[] {
+  return products.map((p) => syncProductSeedUpdates(p, syncPricing));
+}
 
 /**
  * Backend Data-Layer Security Enforcer:
@@ -47,7 +85,7 @@ export async function getProducts(): Promise<Product[]> {
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase.from('products').select('*');
-      if (!error && data && data.length > 0) return data as Product[];
+      if (!error && data && data.length > 0) return syncProductList(data as Product[], true);
     } catch (e) {
       console.warn('Supabase fetch failed, falling back to local storage', e);
     }
@@ -55,11 +93,23 @@ export async function getProducts(): Promise<Product[]> {
 
   const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
   if (!stored) {
+    for (const legacyKey of STORAGE_KEYS.LEGACY_PRODUCTS) {
+      const legacyStored = localStorage.getItem(legacyKey);
+      if (legacyStored) {
+        try {
+          const migrated = syncProductList(JSON.parse(legacyStored) as Product[], true);
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(migrated));
+          return migrated;
+        } catch {
+          // Try next legacy key or fall through to seed
+        }
+      }
+    }
     localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
     return INITIAL_PRODUCTS;
   }
   try {
-    return JSON.parse(stored);
+    return syncProductList(JSON.parse(stored) as Product[]);
   } catch {
     return INITIAL_PRODUCTS;
   }
