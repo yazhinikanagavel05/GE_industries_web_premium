@@ -46,10 +46,10 @@ export const TermsPage: React.FC = () => {
 
           <div className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-brand-navy uppercase tracking-wider">
-              3. Pricing and GST
+              3. Pricing, GST, and Freight
             </h2>
             <p>
-              Unless otherwise specified, all prices are stated in Indian National Rupees (INR) and are subject to applicable Goods and Services Tax (GST: 18%) as per prevailing government statutory regulations.
+              Unless otherwise specified, all prices are stated in Indian National Rupees (INR) and are inclusive of applicable Goods and Services Tax (GST) and standard pan-India freight charges.
             </p>
           </div>
 

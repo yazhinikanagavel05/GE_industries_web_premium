@@ -14,11 +14,8 @@ import {
 import { useCart } from '../context/CartContext';
 
 export const CartPage: React.FC = () => {
-  const { cart, updateQuantity, removeFromCart, clearCart, settings } = useCart();
+  const { cart, updateQuantity, removeFromCart, clearCart } = useCart();
   const navigate = useNavigate();
-
-  const freeShippingThreshold = settings.ecommerce.free_shipping_threshold;
-  const amountNeeded = Math.max(0, freeShippingThreshold - cart.subtotal);
 
   if (cart.items.length === 0) {
     return (
@@ -64,20 +61,14 @@ export const CartPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Free Shipping Alert Banner */}
+        {/* Inclusive GST & Freight Banner */}
         <div className="mt-6 p-4 rounded-xl bg-brand-navy text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
-            <Truck className="w-5 h-5 text-brand-accent flex-shrink-0" />
+            <Truck className="w-5 h-5 text-emerald-400 flex-shrink-0" />
             <div className="text-xs">
-              {amountNeeded > 0 ? (
-                <span>
-                  Add <strong className="text-brand-accent">₹{amountNeeded.toLocaleString('en-IN')}</strong> more of gym equipment to qualify for <strong>FREE Freight Delivery</strong> across India!
-                </span>
-              ) : (
-                <span className="text-emerald-400 font-bold">
-                  ✓ Your order qualifies for FREE Freight Delivery from our Karur factory!
-                </span>
-              )}
+              <span className="text-emerald-400 font-bold">
+                ✓ All product prices are inclusive of GST &amp; Pan-India Freight Delivery!
+              </span>
             </div>
           </div>
           <Link
@@ -200,10 +191,10 @@ export const CartPage: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Standard Heavy Freight Delivery</span>
-                  <span className="font-semibold text-brand-navy">
+                  <span>Heavy Freight Delivery</span>
+                  <span className="font-semibold text-emerald-600">
                     {cart.shipping === 0 ? (
-                      <span className="text-emerald-600 font-bold">FREE</span>
+                      <span className="font-bold">Included</span>
                     ) : (
                       `₹${cart.shipping.toLocaleString('en-IN')}`
                     )}
@@ -211,14 +202,18 @@ export const CartPage: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Estimated GST ({settings.ecommerce.tax_rate_percentage}%)</span>
-                  <span className="font-semibold text-brand-navy">
-                    ₹{cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                  <span>GST</span>
+                  <span className="font-semibold text-emerald-600">
+                    {cart.tax === 0 ? (
+                      <span className="font-bold">Included</span>
+                    ) : (
+                      `₹${cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                    )}
                   </span>
                 </div>
 
                 <div className="border-t border-steel-200 pt-3 flex justify-between text-lg font-bold text-brand-navy">
-                  <span>Estimated Total</span>
+                  <span>Total (Incl. GST &amp; Freight)</span>
                   <span className="text-brand-accent">
                     ₹{cart.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </span>

@@ -2,8 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product } from '../types/product';
 import { CartItem, CartState } from '../types/cart';
 import { SiteSettings } from '../types/settings';
-import { INITIAL_SETTINGS } from '../services/seedData';
 import { syncProductSeedUpdates } from '../services/storageService';
+import { useStore } from './StoreContext';
 
 interface CartContextType {
   cart: CartState;
@@ -46,8 +46,36 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  const { products, settings } = useStore();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [settings] = useState<SiteSettings>(INITIAL_SETTINGS);
+
+  // Keep cart items synchronized if Admin updates product pricing or details
+  useEffect(() => {
+    setItems((prev) => {
+      let changed = false;
+      const next = prev.map((item) => {
+        const latest = products.find((p) => p.id === item.product_id);
+        if (!latest) return item;
+        const unitPrice = latest.price + (item.selected_variant?.price_adjustment || 0);
+        if (
+          latest.price === item.product.price &&
+          latest.sale_price === item.product.sale_price &&
+          latest.name === item.product.name &&
+          unitPrice === item.unit_price
+        ) {
+          return item;
+        }
+        changed = true;
+        return {
+          ...item,
+          product: latest,
+          unit_price: unitPrice,
+          line_total: item.quantity * unitPrice,
+        };
+      });
+      return changed ? next : prev;
+    });
+  }, [products]);
 
   useEffect(() => {
     try {
@@ -61,16 +89,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
   const total_items = items.reduce((sum, item) => sum + item.quantity, 0);
   
-  // Free shipping above threshold if subtotal > 0
-  const shipping = subtotal === 0 
-    ? 0 
-    : subtotal >= settings.ecommerce.free_shipping_threshold 
-      ? 0 
-      : settings.ecommerce.shipping_flat_rate;
-
-  // 18% GST (Tax) calculation
-  const tax = subtotal > 0 ? (subtotal * settings.ecommerce.tax_rate_percentage) / 100 : 0;
-  const total = subtotal + shipping + tax;
+  // All product prices are inclusive of GST and standard freight delivery
+  const shipping = 0;
+  const tax = 0;
+  const total = subtotal;
 
   const cartState: CartState = {
     items,

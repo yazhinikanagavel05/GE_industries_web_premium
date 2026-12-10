@@ -63,10 +63,10 @@ export const ShippingPolicyPage: React.FC = () => {
 
           <div className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-brand-navy uppercase tracking-wider">
-              4. Freight Charges & Free Delivery Threshold
+              4. Inclusive Freight &amp; GST Pricing
             </h2>
             <p>
-              Standard flat freight delivery within India is ₹{settings.ecommerce.shipping_flat_rate.toLocaleString('en-IN')}. Orders meeting or exceeding our threshold of ₹{settings.ecommerce.free_shipping_threshold.toLocaleString('en-IN')} qualify for <strong>FREE Freight Delivery</strong>.
+              All listed product prices on GE Industries are <strong>inclusive of GST and standard pan-India freight delivery</strong>, with no additional hidden freight or tax charges added at checkout.
             </p>
           </div>
 

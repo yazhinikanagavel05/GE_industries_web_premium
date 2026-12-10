@@ -36,7 +36,7 @@ const INDIAN_STATES = [
 ];
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, clearCart, settings } = useCart();
+  const { cart, clearCart } = useCart();
   const { createOrder } = useStore();
   const navigate = useNavigate();
 
@@ -517,22 +517,26 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                   <div className="flex justify-between">
                     <span>Heavy Freight Shipping</span>
-                    <span className="font-semibold text-brand-navy">
+                    <span className="font-semibold text-emerald-600">
                       {cart.shipping === 0 ? (
-                        <span className="text-emerald-600 font-bold">FREE</span>
+                        <span className="font-bold">Included</span>
                       ) : (
                         `₹${cart.shipping.toLocaleString('en-IN')}`
                       )}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span>GST ({settings.ecommerce.tax_rate_percentage}%)</span>
-                    <span className="font-semibold text-brand-navy">
-                      ₹{cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                    <span>GST</span>
+                    <span className="font-semibold text-emerald-600">
+                      {cart.tax === 0 ? (
+                        <span className="font-bold">Included</span>
+                      ) : (
+                        `₹${cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                      )}
                     </span>
                   </div>
                   <div className="border-t border-steel-200 pt-3 flex justify-between text-lg font-bold text-brand-navy">
-                    <span>Grand Total</span>
+                    <span>Grand Total (Incl. GST &amp; Freight)</span>
                     <span className="text-brand-accent">
                       ₹{cart.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </span>

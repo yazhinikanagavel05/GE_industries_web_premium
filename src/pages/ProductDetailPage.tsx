@@ -28,7 +28,7 @@ import { getDiscountInfo } from '../utils/pricing';
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { products, categories, settings } = useStore();
+  const { products, categories } = useStore();
   const { addToCart } = useCart();
 
   const product = products.find((p) => p.slug === slug);
@@ -116,7 +116,7 @@ export const ProductDetailPage: React.FC = () => {
 
   // Related products (exclude current)
   const relatedProducts = products
-    .filter((p) => p.id !== product.id)
+    .filter((p) => p.is_published !== false && p.id !== product.id)
     .slice(0, 3);
 
   return (
@@ -222,7 +222,7 @@ export const ProductDetailPage: React.FC = () => {
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Excl. GST & heavy freight delivery from Karur factory
+                  All products are inclusive of GST & freight delivery from Karur factory
                 </p>
               </div>
 
@@ -406,7 +406,7 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-xs text-slate-500 pt-2">
-                  Free freight delivery applies to qualifying orders over ₹{settings.ecommerce.free_shipping_threshold.toLocaleString('en-IN')}. For commercial orders requiring hydraulic tail-lift delivery or on-site installation, please submit a bulk enquiry.
+                  All listed product prices are inclusive of GST and standard pan-India freight delivery. For commercial orders requiring hydraulic tail-lift delivery or on-site installation, please submit a bulk enquiry.
                 </p>
               </div>
             )}
@@ -503,7 +503,7 @@ export const ProductDetailPage: React.FC = () => {
                       ₹{finalUnitPrice.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-400 block font-medium">Excl. GST & Freight</span>
+                  <span className="text-[10px] text-slate-400 block font-medium">Incl. of GST & Freight</span>
                 </div>
                 <button
                   onClick={handleAddToCart}

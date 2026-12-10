@@ -19,3 +19,23 @@ export function getDiscountInfo(currentPrice: number, fixedPrice?: number): Disc
     discountPercent,
   };
 }
+
+/**
+ * Computes the dimmed fixed price from a selling price and discount percentage (1..99).
+ */
+export function computeFixedPrice(sellingPrice: number, discountPercent: number): number | undefined {
+  if (sellingPrice <= 0 || discountPercent <= 0 || discountPercent >= 100) {
+    return undefined;
+  }
+  return Math.round(sellingPrice / (1 - discountPercent / 100));
+}
+
+/**
+ * Computes the selling price from a fixed price and discount percentage (1..99).
+ */
+export function computeSellingPrice(fixedPrice: number, discountPercent: number): number {
+  if (fixedPrice <= 0) return 0;
+  if (discountPercent <= 0) return fixedPrice;
+  if (discountPercent >= 100) return 0;
+  return Math.round(fixedPrice * (1 - discountPercent / 100));
+}

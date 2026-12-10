@@ -18,9 +18,11 @@ export const HomeGymPage: React.FC = () => {
 
   // Highlight home gym friendly products (manual treadmill & stair steppers)
   const homeGymProducts = products.filter((p) => 
-    p.category_id === 'cat-homegym' || 
-    p.category_id === 'cat-treadmills' || 
-    p.category_id === 'cat-steppers'
+    p.is_published !== false && (
+      p.category_id === 'cat-homegym' || 
+      p.category_id === 'cat-treadmills' || 
+      p.category_id === 'cat-steppers'
+    )
   );
 
   return (
@@ -117,6 +119,9 @@ export const HomeGymPage: React.FC = () => {
               <h2 className="text-2xl sm:text-3xl font-display font-black text-brand-navy uppercase tracking-tight mt-0.5">
                 Recommended for Home Fitness Spaces
               </h2>
+              <p className="text-xs text-steel-500 mt-1">
+                All product prices are inclusive of GST &amp; freight.
+              </p>
             </div>
             <Link
               to="/shop"

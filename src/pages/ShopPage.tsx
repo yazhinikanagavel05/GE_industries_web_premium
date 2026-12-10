@@ -37,8 +37,13 @@ export const ShopPage: React.FC = () => {
     setSortBy('price-asc');
   };
 
+  const publishedProducts = useMemo(
+    () => products.filter((p) => p.is_published !== false),
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
-    return products
+    return publishedProducts
       .filter((p) => {
         // Category filter
         if (selectedCategorySlug !== 'all') {
@@ -73,7 +78,7 @@ export const ShopPage: React.FC = () => {
         if (sortBy === 'name-desc') return b.name.localeCompare(a.name);
         return 0;
       });
-  }, [products, categories, selectedCategorySlug, inStockOnly, searchQuery, sortBy]);
+  }, [publishedProducts, categories, selectedCategorySlug, inStockOnly, searchQuery, sortBy]);
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24 relative overflow-hidden">
@@ -174,10 +179,10 @@ export const ShopPage: React.FC = () => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
               }`}
             >
-              All Equipment ({products.length})
+              All Equipment ({publishedProducts.length})
             </button>
             {categories.map((cat) => {
-              const count = products.filter((p) => p.category_id === cat.id).length;
+              const count = publishedProducts.filter((p) => p.category_id === cat.id).length;
               return (
                 <button
                   key={cat.id}
@@ -197,13 +202,18 @@ export const ShopPage: React.FC = () => {
         </div>
 
         {/* Product Count Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
             Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'Product' : 'Products'}
           </p>
-          <span className="text-xs text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 font-medium">
-            Demo Catalogue: Specifications illustrative until factory approval
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 font-semibold">
+              All products are inclusive of GST &amp; Freight
+            </span>
+            <span className="text-xs text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 font-medium">
+              Demo Catalogue: Specifications illustrative until factory approval
+            </span>
+          </div>
         </div>
 
         {/* Product Grid */}

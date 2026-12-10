@@ -5,7 +5,7 @@ import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, ShieldCheck, Truck } f
 import { useCart } from '../../context/CartContext';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, settings } = useCart();
+  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart } = useCart();
   const navigate = useNavigate();
 
   const handleCheckout = () => {
@@ -16,10 +16,6 @@ export const CartDrawer: React.FC = () => {
   const handleContinueShopping = () => {
     setIsCartOpen(false);
   };
-
-  const freeShippingThreshold = settings.ecommerce.free_shipping_threshold;
-  const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - cart.subtotal);
-  const freeShippingProgress = Math.min(100, (cart.subtotal / freeShippingThreshold) * 100);
 
   return (
     <AnimatePresence>
@@ -66,24 +62,11 @@ export const CartDrawer: React.FC = () => {
                 </button>
               </div>
 
-              {/* Free Shipping Progress Indicator */}
-              <div className="bg-brand-navy/5 p-3.5 border-b border-steel-200">
-                <div className="flex items-center justify-between text-xs font-semibold text-brand-navy mb-1.5">
-                  <span className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-brand-accent" />
-                    {amountNeededForFreeShipping > 0 ? (
-                      <span>Add ₹{amountNeededForFreeShipping.toLocaleString('en-IN')} for Free Freight</span>
-                    ) : (
-                      <span className="text-emerald-700 font-bold">✓ Free Freight Delivery Unlocked!</span>
-                    )}
-                  </span>
-                  <span>{Math.round(freeShippingProgress)}%</span>
-                </div>
-                <div className="w-full bg-steel-200 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-brand-accent h-1.5 rounded-full transition-all duration-300"
-                    style={{ width: `${freeShippingProgress}%` }}
-                  />
+              {/* Inclusive GST & Freight Banner */}
+              <div className="bg-emerald-50/80 p-3.5 border-b border-emerald-200/70">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
+                  <Truck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>All product prices are inclusive of GST &amp; Freight!</span>
                 </div>
               </div>
 
@@ -205,21 +188,27 @@ export const CartDrawer: React.FC = () => {
                       <span className="font-semibold text-brand-navy">₹{cart.subtotal.toLocaleString('en-IN')}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Standard Heavy Freight Shipping</span>
-                      <span className="font-semibold text-brand-navy">
+                      <span>Heavy Freight Shipping</span>
+                      <span className="font-semibold text-emerald-600">
                         {cart.shipping === 0 ? (
-                          <span className="text-emerald-600 font-bold">FREE</span>
+                          <span className="font-bold">Included</span>
                         ) : (
                           `₹${cart.shipping.toLocaleString('en-IN')}`
                         )}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Estimated GST ({settings.ecommerce.tax_rate_percentage}%)</span>
-                      <span className="font-semibold text-brand-navy">₹{cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span>GST</span>
+                      <span className="font-semibold text-emerald-600">
+                        {cart.tax === 0 ? (
+                          <span className="font-bold">Included</span>
+                        ) : (
+                          `₹${cart.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                        )}
+                      </span>
                     </div>
                     <div className="border-t border-steel-200 pt-2 flex justify-between text-base font-bold text-brand-navy">
-                      <span>Estimated Total</span>
+                      <span>Total (Incl. GST &amp; Freight)</span>
                       <span className="text-brand-accent">₹{cart.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>

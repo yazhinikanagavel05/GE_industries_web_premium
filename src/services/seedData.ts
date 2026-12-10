@@ -46,8 +46,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     sku: 'GE-DOJO-MT01',
     model: 'DoJo-MT',
     category_id: 'cat-treadmills',
-    price: 4100,
-    sale_price: 8200,
+    price: 5999,
+    sale_price: 11998,
     short_description: 'Self-powered, compact folding manual treadmill with safety handrails—ideal for home walking and daily cardio without electricity.',
     description: 'The DoJo Manual Treadmill is a practical, zero-electricity walking treadmill designed for effortless everyday cardio at home. Driven entirely by your natural stride, it gives you full control over your walking pace without motors, power cords, or electricity bills. Its sturdy steel frame includes supportive wrap-around handrails with cushioned grips and a quick-folding upright design so you can easily store it away after every workout. Available in clean White and sleek Black colour options.',
     images: [
@@ -94,8 +94,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     sku: 'GE-DOJO-SC01',
     model: 'DoJo-SC',
     category_id: 'cat-steppers',
-    price: 3575,
-    sale_price: 6500,
+    price: 4999,
+    sale_price: 9089,
     short_description: 'Compact vertical stair climber with height-adjustable handlebar, non-slip textured pedals, and sturdy steel frame for home cardio.',
     description: 'The DOJO Stair Climber delivers an effective, low-impact stair-climbing workout right at home. Built with a sturdy steel frame and textured non-slip foot pedals, it helps tone lower-body muscles and boost cardiovascular endurance without electricity or bulky gym machines. Features a height-adjustable ergonomic handlebar with quick-lock knobs for comfortable posture and space-saving storage. Available in sleek Black and clean White colour options.',
     images: [
@@ -142,8 +142,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     sku: 'GE-DOJO-MB01',
     model: 'DoJo-MB',
     category_id: 'cat-homegym',
-    price: 1470,
-    sale_price: 4200,
+    price: 3999,
+    sale_price: 11426,
     short_description: 'Versatile adjustable incline, flat, and decline workout bench with thick padded cushioning and foam leg rollers for home strength training.',
     description: 'The DOJO Adjustable Multipurpose Bench is designed for versatile upper-body, lower-body, and core workouts at home. Featuring an adjustable backrest for incline, flat, and decline positions, thick cushioned padding, and supportive foam leg rollers, it is well-suited for dumbbell presses, bicep curls, shoulder exercises, and sit-ups. Built on a sturdy steel frame with non-slip end caps for dependable workout stability.',
     images: [
@@ -172,8 +172,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     sku: 'GE-SB-WB01',
     model: 'SB-Care',
     category_id: 'cat-homegym',
-    price: 1920,
-    sale_price: 4800,
+    price: 5499,
+    sale_price: 13748,
     short_description: 'Multi-position workout and core bench featuring an adjustable backrest, curved support handlebar, and cushioned foam leg rollers.',
     description: 'The SB Care Workout Bench is a versatile home fitness bench built for strength training, core workouts, and upper-body exercises. Designed with an adjustable backrest, integrated curved support handlebar, and dual foam leg rollers, it comfortably supports incline presses, sit-ups, leg raises, and dumbbell routines. Constructed with a durable steel frame, thick cushioned padding, and non-slip rubber end caps for steady floor stability.',
     images: [

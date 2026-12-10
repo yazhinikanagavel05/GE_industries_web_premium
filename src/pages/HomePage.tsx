@@ -28,8 +28,10 @@ export const HomePage: React.FC = () => {
   const { products, categories } = useStore();
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
 
-  // 5 High-Definition Studio Products for Hero Dynamic Showcase Card
-  const showcaseProducts = [
+  const publishedProducts = products.filter((p) => p.is_published !== false);
+
+  // Studio Products for Hero Dynamic Showcase Card (kept in sync with Admin updates)
+  const baseShowcaseProducts = [
     {
       src: '/images/products/dojo-manual-treadmill-white.jpg',
       alt: 'DoJo Manual Treadmill (White)',
@@ -39,12 +41,13 @@ export const HomePage: React.FC = () => {
       title: 'DoJo Manual Treadmill',
       subtitle: 'Zero-Electricity Folding Walking Treadmill',
       categoryTag: 'Manual Cardio • White & Black Variants',
-      priceNum: 4100,
-      fixedPriceNum: 8200,
-      priceLabel: 'Direct Factory Price',
+      priceNum: 5999,
+      fixedPriceNum: 11998,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
       highlight1: '100% Non-Motorized Self-Paced Drive',
       highlight2: 'Compact Upright Folding Steel Frame',
       linkUrl: '/product/dojo-manual-treadmill',
+      useStoreTitle: true,
     },
     {
       src: '/images/products/dojo-stair-climber-black.jpg',
@@ -55,12 +58,13 @@ export const HomePage: React.FC = () => {
       title: 'DOJO Stair Climber',
       subtitle: 'Height-Adjustable Vertical Stepper',
       categoryTag: 'Stair Climber • Black & White Variants',
-      priceNum: 3575,
-      fixedPriceNum: 6500,
-      priceLabel: 'Direct Factory Price',
+      priceNum: 4999,
+      fixedPriceNum: 9089,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
       highlight1: 'Adjustable Ergonomic Handlebar',
       highlight2: 'Non-Slip Textured Foot Pedals',
       linkUrl: '/product/dojo-stair-climber',
+      useStoreTitle: true,
     },
     {
       src: '/images/products/dojo-multipurpose-bench-1.jpg',
@@ -71,12 +75,13 @@ export const HomePage: React.FC = () => {
       title: 'DOJO Adjustable Multipurpose Bench',
       subtitle: 'Incline, Flat & Decline Workout Bench',
       categoryTag: 'Strength Bench • Foam Leg Rollers',
-      priceNum: 1470,
-      fixedPriceNum: 4200,
-      priceLabel: 'Direct Factory Price',
+      priceNum: 3999,
+      fixedPriceNum: 11426,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
       highlight1: 'Multi-Position Adjustable Backrest',
       highlight2: 'Thick High-Density Cushioned Pads',
       linkUrl: '/product/dojo-adjustable-multipurpose-bench',
+      useStoreTitle: true,
     },
     {
       src: '/images/products/sb-care-workout-bench-1.jpg?v=20261210',
@@ -87,12 +92,13 @@ export const HomePage: React.FC = () => {
       title: 'SB Care Workout Bench',
       subtitle: 'Multi-Position Core & Weight Bench',
       categoryTag: 'Workout Bench • Support Handlebar',
-      priceNum: 1920,
-      fixedPriceNum: 4800,
-      priceLabel: 'Direct Factory Price',
+      priceNum: 5499,
+      fixedPriceNum: 13748,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
       highlight1: 'Integrated Curved Support Handlebar',
       highlight2: 'Dual Cushioned Foam Leg Rollers',
       linkUrl: '/product/sb-care-workout-bench',
+      useStoreTitle: true,
     },
     {
       src: '/images/products/dojo-manual-treadmill-black.jpg',
@@ -103,14 +109,38 @@ export const HomePage: React.FC = () => {
       title: 'DoJo Manual Treadmill (Black)',
       subtitle: 'Space-Saving Home Walking Treadmill',
       categoryTag: 'Zero Power • Heavy-Duty Steel',
-      priceNum: 4100,
-      fixedPriceNum: 8200,
-      priceLabel: 'Direct Factory Price',
+      priceNum: 5999,
+      fixedPriceNum: 11998,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
       highlight1: 'Supportive Wrap-Around Handrails',
       highlight2: 'Available in White & Black Finishes',
       linkUrl: '/product/dojo-manual-treadmill',
+      useStoreTitle: false,
     },
   ];
+
+  const baseSlugs = new Set(baseShowcaseProducts.map((p) => p.slug));
+  const adminAddedShowcase = publishedProducts
+    .filter((p) => !baseSlugs.has(p.slug) && !p.id.startsWith('prod-0'))
+    .map((p) => ({
+      src: p.images[0] || '/brand/logo.png',
+      alt: p.name,
+      model: p.model,
+      slug: p.slug,
+      badge: categories.find((c) => c.id === p.category_id)?.name || 'Manufactured Equipment',
+      title: p.name,
+      subtitle: p.short_description,
+      categoryTag: `Model: ${p.model} • Incl. of GST & Freight`,
+      priceNum: p.price,
+      fixedPriceNum: p.sale_price ?? 0,
+      priceLabel: 'Direct Factory Price • Incl. of GST & Freight',
+      highlight1: '',
+      highlight2: '',
+      linkUrl: `/product/${p.slug}`,
+      useStoreTitle: true,
+    }));
+
+  const showcaseProducts = [...adminAddedShowcase, ...baseShowcaseProducts];
 
   const [currentShowcaseIdx, setCurrentShowcaseIdx] = useState(0);
 
@@ -123,12 +153,20 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(timer);
   }, [showcaseProducts.length]);
 
-  const activeProduct = showcaseProducts[currentShowcaseIdx];
-  const matchedStoreProduct = products.find((p) => p.slug === activeProduct.slug);
+  const activeProduct = showcaseProducts[currentShowcaseIdx % showcaseProducts.length];
+  const matchedStoreProduct = publishedProducts.find((p) => p.slug === activeProduct.slug);
+  const activeTitle =
+    matchedStoreProduct && activeProduct.useStoreTitle
+      ? matchedStoreProduct.name
+      : activeProduct.title;
+  const activeModel =
+    matchedStoreProduct && activeProduct.useStoreTitle
+      ? matchedStoreProduct.model
+      : activeProduct.model;
   const activePrice = matchedStoreProduct ? matchedStoreProduct.price : activeProduct.priceNum;
   const activeFixedPrice = matchedStoreProduct
     ? matchedStoreProduct.sale_price
-    : activeProduct.fixedPriceNum;
+    : activeProduct.fixedPriceNum || undefined;
   const activeDiscount = getDiscountInfo(activePrice, activeFixedPrice);
 
   // Marquee ticker items
@@ -305,14 +343,14 @@ export const HomePage: React.FC = () => {
                   </AnimatePresence>
                   <AnimatePresence mode="wait">
                     <motion.span
-                      key={`model-${activeProduct.model}`}
+                      key={`model-${activeModel}`}
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.3 }}
                       className="text-[11px] font-mono font-bold text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded border border-amber-500/30"
                     >
-                      Model: {activeProduct.model}
+                      Model: {activeModel}
                     </motion.span>
                   </AnimatePresence>
                 </div>
@@ -376,7 +414,7 @@ export const HomePage: React.FC = () => {
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <h4 className="text-base sm:text-lg font-bold text-white font-display leading-tight truncate">
-                            {activeProduct.title}
+                            {activeTitle}
                           </h4>
                           <p className="text-xs text-slate-300 truncate mt-0.5">{activeProduct.subtitle}</p>
                         </div>
@@ -450,7 +488,7 @@ export const HomePage: React.FC = () => {
                 Featured Equipment Models
               </h2>
               <p className="text-sm sm:text-base text-slate-600 mt-1 max-w-xl">
-                Heavy-duty mild steel concepts fabricated for barbell squats, bench presses, and organized strength training spaces.
+                Heavy-duty mild steel concepts fabricated for barbell squats, bench presses, and organized strength training spaces. All product prices are inclusive of GST & freight.
               </p>
             </div>
 
@@ -465,7 +503,7 @@ export const HomePage: React.FC = () => {
 
           {/* 4-Column Balanced Product Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
-            {products.slice(0, 4).map((product) => (
+            {publishedProducts.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

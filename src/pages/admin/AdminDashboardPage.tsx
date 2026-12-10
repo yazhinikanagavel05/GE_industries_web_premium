@@ -32,6 +32,7 @@ import { Product } from '../../types/product';
 import { FulfilmentStatus, Order, PaymentStatus } from '../../types/order';
 import { BulkEnquiry, EnquiryStatus } from '../../types/enquiry';
 import { SiteSettings } from '../../types/settings';
+import { getDiscountInfo, computeFixedPrice, computeSellingPrice } from '../../utils/pricing';
 
 export const AdminDashboardPage: React.FC = () => {
   const { 
@@ -65,6 +66,7 @@ export const AdminDashboardPage: React.FC = () => {
   // Product modal state
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [discountInput, setDiscountInput] = useState<string>('');
   const [newSpecKey, setNewSpecKey] = useState('');
   const [newSpecValue, setNewSpecValue] = useState('');
   const [newVariantLabel, setNewVariantLabel] = useState('');
@@ -168,6 +170,7 @@ export const AdminDashboardPage: React.FC = () => {
   // PRODUCT EDIT / CREATE HANDLERS
   // ==========================================
   const handleOpenCreateProduct = () => {
+    setDiscountInput('');
     setNewSpecKey('');
     setNewSpecValue('');
     setNewVariantLabel('');
@@ -202,6 +205,8 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleOpenEditProduct = (prod: Product) => {
+    const { discountPercent } = getDiscountInfo(prod.price, prod.sale_price);
+    setDiscountInput(discountPercent > 0 ? String(discountPercent) : '');
     setNewSpecKey('');
     setNewSpecValue('');
     setNewVariantLabel('');
@@ -214,6 +219,75 @@ export const AdminDashboardPage: React.FC = () => {
       variants: prod.variants ? prod.variants.map((v) => ({ ...v, options: v.options.map((o) => ({ ...o })) })) : [],
     });
     setIsProductModalOpen(true);
+  };
+
+  const handleSellingPriceChange = (rawValue: string) => {
+    if (!editingProduct) return;
+    const newSelling = rawValue === '' ? 0 : Math.max(0, Number(rawValue));
+    const currentFixed = editingProduct.sale_price;
+    const pct = Number(discountInput);
+
+    if (currentFixed && currentFixed > newSelling) {
+      const nextPct = Math.round(((currentFixed - newSelling) / currentFixed) * 100);
+      setDiscountInput(nextPct > 0 ? String(nextPct) : '');
+      setEditingProduct({ ...editingProduct, price: newSelling });
+      return;
+    }
+
+    if (!currentFixed && pct > 0 && pct < 100 && newSelling > 0) {
+      const nextFixed = computeFixedPrice(newSelling, pct);
+      setEditingProduct({ ...editingProduct, price: newSelling, sale_price: nextFixed });
+      return;
+    }
+
+    setDiscountInput('');
+    setEditingProduct({ ...editingProduct, price: newSelling });
+  };
+
+  const handleFixedPriceChange = (rawValue: string) => {
+    if (!editingProduct) return;
+    const newFixed = rawValue === '' ? undefined : Math.max(0, Number(rawValue));
+    const pct = Number(discountInput);
+
+    if (newFixed && editingProduct.price > 0 && newFixed > editingProduct.price) {
+      const nextPct = Math.round(((newFixed - editingProduct.price) / newFixed) * 100);
+      setDiscountInput(nextPct > 0 ? String(nextPct) : '');
+      setEditingProduct({ ...editingProduct, sale_price: newFixed });
+      return;
+    }
+
+    if (newFixed && newFixed > 0 && (!editingProduct.price || editingProduct.price === 0) && pct > 0 && pct < 100) {
+      const nextSelling = computeSellingPrice(newFixed, pct);
+      setEditingProduct({ ...editingProduct, price: nextSelling, sale_price: newFixed });
+      return;
+    }
+
+    setDiscountInput('');
+    setEditingProduct({ ...editingProduct, sale_price: newFixed && newFixed > 0 ? newFixed : undefined });
+  };
+
+  const handleDiscountPercentChange = (rawValue: string) => {
+    if (!editingProduct) return;
+    if (rawValue === '') {
+      setDiscountInput('');
+      return;
+    }
+
+    const clamped = Math.max(0, Math.min(99, Math.round(Number(rawValue))));
+    setDiscountInput(String(clamped));
+
+    if (clamped === 0) {
+      setEditingProduct({ ...editingProduct, sale_price: undefined });
+      return;
+    }
+
+    if (editingProduct.sale_price && editingProduct.sale_price > 0) {
+      const nextSelling = computeSellingPrice(editingProduct.sale_price, clamped);
+      setEditingProduct({ ...editingProduct, price: nextSelling });
+    } else if (editingProduct.price > 0) {
+      const nextFixed = computeFixedPrice(editingProduct.price, clamped);
+      setEditingProduct({ ...editingProduct, sale_price: nextFixed });
+    }
   };
 
   const handleSaveProductForm = async (e: React.FormEvent) => {
@@ -599,9 +673,9 @@ export const AdminDashboardPage: React.FC = () => {
                   <table className="w-full text-left text-xs">
                     <thead className="text-steel-400 uppercase font-mono border-b border-white/10 bg-white/5">
                       <tr>
-                        <th className="py-3.5 px-4">Model & Name</th>
+                        <th className="py-3.5 px-4">Model &amp; Name</th>
                         <th className="py-3.5 px-4">Category</th>
-                        <th className="py-3.5 px-4">Price (INR)</th>
+                        <th className="py-3.5 px-4">Pricing &amp; Offer (Incl. GST &amp; Freight)</th>
                         <th className="py-3.5 px-4">Stock</th>
                         <th className="py-3.5 px-4">Status</th>
                         <th className="py-3.5 px-4 text-right">Actions</th>
@@ -615,6 +689,7 @@ export const AdminDashboardPage: React.FC = () => {
                         )
                         .map((product) => {
                           const catName = categories.find((c) => c.id === product.category_id)?.name || 'General';
+                          const discount = getDiscountInfo(product.price, product.sale_price);
                           return (
                             <tr key={product.id} className="hover:bg-white/5">
                               <td className="py-3 px-4">
@@ -645,8 +720,23 @@ export const AdminDashboardPage: React.FC = () => {
                                 </div>
                               </td>
                               <td className="py-3 px-4 text-steel-300">{catName}</td>
-                              <td className="py-3 px-4 font-mono font-bold text-white">
-                                ₹{product.price.toLocaleString('en-IN')}
+                              <td className="py-3 px-4">
+                                <div className="flex flex-wrap items-baseline gap-2 font-mono">
+                                  <span className={`font-bold ${discount.hasDiscount ? 'text-emerald-400' : 'text-white'}`}>
+                                    ₹{product.price.toLocaleString('en-IN')}
+                                  </span>
+                                  {discount.hasDiscount && discount.fixedPrice && (
+                                    <>
+                                      <span className="text-[11px] text-steel-400/80 line-through">
+                                        ₹{discount.fixedPrice.toLocaleString('en-IN')}
+                                      </span>
+                                      <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30 text-[10px] font-bold">
+                                        {discount.discountPercent}% OFF
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                                <span className="text-[10px] text-steel-400 block mt-0.5">Incl. of GST &amp; Freight</span>
                               </td>
                               <td className="py-3 px-4 font-mono">{product.stock_quantity} units</td>
                               <td className="py-3 px-4">
@@ -1162,9 +1252,14 @@ export const AdminDashboardPage: React.FC = () => {
 
               {/* Fiscal & E-Commerce Settings */}
               <div className="bg-[#14233D] rounded-2xl border border-brand-royal/30 p-6 space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white border-b border-white/10 pb-2">
-                  E-Commerce & Heavy Freight Rates
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                    E-Commerce & Heavy Freight Rates
+                  </h3>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                    Storefront prices: Inclusive of GST &amp; Freight
+                  </span>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
@@ -1263,7 +1358,8 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Category, Stock, Availability & SKU */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-semibold text-steel-300 mb-1">Category</label>
                   <select
@@ -1279,27 +1375,133 @@ export const AdminDashboardPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-steel-300 mb-1">Price (₹ INR) *</label>
+                  <label className="block font-semibold text-steel-300 mb-1">SKU</label>
                   <input
-                    type="number"
-                    required
-                    value={editingProduct.price}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#0E1726] rounded-xl border border-steel-700 text-white font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-steel-300 mb-1">Original / MRP (₹)</label>
-                  <input
-                    type="number"
-                    value={editingProduct.sale_price || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, sale_price: Number(e.target.value) || undefined })}
+                    type="text"
+                    value={editingProduct.sku}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
                     className="w-full px-3 py-2 bg-[#0E1726] rounded-xl border border-steel-700 text-white font-mono"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Pricing, Fixed Price & Discount Percentage */}
+              {(() => {
+                const preview = getDiscountInfo(editingProduct.price, editingProduct.sale_price);
+                const pctNum = Number(discountInput);
+                const canCalcFixed = editingProduct.price > 0 && pctNum > 0 && pctNum < 100;
+                const canCalcSelling = Boolean(editingProduct.sale_price && editingProduct.sale_price > 0 && pctNum > 0 && pctNum < 100);
+
+                return (
+                  <div className="p-4 bg-[#0E1726] rounded-2xl border border-brand-royal/40 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold uppercase tracking-wider text-brand-accent text-[11px]">
+                        Pricing &amp; Offer Controls (Incl. of GST &amp; Freight)
+                      </span>
+                      <span className="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">
+                        Inclusive of GST &amp; Freight
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block font-semibold text-steel-300 mb-1">
+                          Selling Price (₹ INR) *
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          required
+                          value={editingProduct.price}
+                          onChange={(e) => handleSellingPriceChange(e.target.value)}
+                          placeholder="e.g. 5999"
+                          className="w-full px-3 py-2 bg-[#14233D] rounded-xl border border-steel-700 text-white font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-steel-300 mb-1">
+                          Fixed Price / Dimmed MRP (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={editingProduct.sale_price || ''}
+                          onChange={(e) => handleFixedPriceChange(e.target.value)}
+                          placeholder="e.g. 11998"
+                          className="w-full px-3 py-2 bg-[#14233D] rounded-xl border border-steel-700 text-white font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-steel-300 mb-1">
+                          Discount Percentage (%)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={99}
+                          value={discountInput}
+                          onChange={(e) => handleDiscountPercentChange(e.target.value)}
+                          placeholder="e.g. 50"
+                          className="w-full px-3 py-2 bg-[#14233D] rounded-xl border border-steel-700 text-white font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="text-steel-400 text-[11px]">Storefront Preview:</span>
+                        <span className={`font-mono font-bold text-sm ${preview.hasDiscount ? 'text-emerald-400' : 'text-white'}`}>
+                          ₹{editingProduct.price.toLocaleString('en-IN')}
+                        </span>
+                        {preview.hasDiscount && preview.fixedPrice && (
+                          <>
+                            <span className="text-steel-400/80 line-through font-mono">
+                              ₹{preview.fixedPrice.toLocaleString('en-IN')}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-black uppercase">
+                              {preview.discountPercent}% OFF
+                            </span>
+                          </>
+                        )}
+                        <span className="text-[10px] text-steel-400">• Incl. of GST &amp; Freight</span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {canCalcFixed && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextFixed = computeFixedPrice(editingProduct.price, pctNum);
+                              if (nextFixed) {
+                                setEditingProduct({ ...editingProduct, sale_price: nextFixed });
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-sky-200 transition-colors"
+                          >
+                            Calc Fixed from Selling &amp; %
+                          </button>
+                        )}
+                        {canCalcSelling && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (editingProduct.sale_price) {
+                                const nextSelling = computeSellingPrice(editingProduct.sale_price, pctNum);
+                                setEditingProduct({ ...editingProduct, price: nextSelling });
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-emerald-200 transition-colors"
+                          >
+                            Calc Selling from Fixed &amp; %
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-semibold text-steel-300 mb-1">Stock Quantity</label>
                   <input
@@ -1320,15 +1522,6 @@ export const AdminDashboardPage: React.FC = () => {
                     <option value="made_to_order">Made to Order</option>
                     <option value="out_of_stock">Out of Stock</option>
                   </select>
-                </div>
-                <div>
-                  <label className="block font-semibold text-steel-300 mb-1">SKU</label>
-                  <input
-                    type="text"
-                    value={editingProduct.sku}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#0E1726] rounded-xl border border-steel-700 text-white font-mono"
-                  />
                 </div>
               </div>
 
@@ -1869,12 +2062,15 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             )}
 
-            <div className="p-3 bg-[#0E1726] rounded-xl border border-steel-700 flex justify-between items-center text-xs">
+            <div className="p-3 bg-[#0E1726] rounded-xl border border-steel-700 flex flex-wrap justify-between items-center gap-2 text-xs">
               <div>
                 <span>Payment: <strong className="text-emerald-400 uppercase font-mono">{viewingOrder.payment_status}</strong> ({viewingOrder.payment_method})</span>
+                <span className="block text-[11px] text-steel-400 mt-0.5">
+                  Freight: {viewingOrder.shipping === 0 ? 'Included' : `₹${viewingOrder.shipping.toLocaleString('en-IN')}`} • GST: {viewingOrder.tax === 0 ? 'Included' : `₹${viewingOrder.tax.toLocaleString('en-IN')}`}
+                </span>
               </div>
               <div className="text-right">
-                <span className="text-steel-400">Total: </span>
+                <span className="text-steel-400">Total (Incl. GST &amp; Freight): </span>
                 <span className="font-mono text-base font-bold text-brand-accent">₹{viewingOrder.total.toLocaleString('en-IN')}</span>
               </div>
             </div>

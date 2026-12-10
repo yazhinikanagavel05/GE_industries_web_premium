@@ -238,16 +238,18 @@ export const OrderConfirmationPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span>Heavy Freight Shipping:</span>
-                <span className="font-semibold text-brand-navy">
-                  {order.shipping === 0 ? 'FREE' : `₹${order.shipping.toLocaleString('en-IN')}`}
+                <span className="font-semibold text-emerald-600">
+                  {order.shipping === 0 ? 'Included' : `₹${order.shipping.toLocaleString('en-IN')}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>GST (18%):</span>
-                <span className="font-semibold text-brand-navy">₹{order.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                <span>GST:</span>
+                <span className="font-semibold text-emerald-600">
+                  {order.tax === 0 ? 'Included' : `₹${order.tax.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`}
+                </span>
               </div>
               <div className="border-t border-steel-200 pt-2 flex justify-between text-base font-bold text-brand-navy">
-                <span>Grand Total:</span>
+                <span>Grand Total (Incl. GST &amp; Freight):</span>
                 <span className="text-brand-accent">₹{order.total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
               </div>
             </div>

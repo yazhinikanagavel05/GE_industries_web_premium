@@ -13,8 +13,8 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { verifyAdminSession, AdminRole } from '../context/AdminAuthContext';
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'ge_ind_products_v8',
-  LEGACY_PRODUCTS: ['ge_ind_products_v7', 'ge_ind_products_v6'],
+  PRODUCTS: 'ge_ind_products_v9',
+  LEGACY_PRODUCTS: ['ge_ind_products_v8', 'ge_ind_products_v7', 'ge_ind_products_v6'],
   CATEGORIES: 'ge_ind_categories_v3',
   ORDERS: 'ge_ind_orders_v2',
   ENQUIRIES: 'ge_ind_enquiries_v2',
@@ -28,6 +28,13 @@ const LEGACY_SB_CARE_IMAGES = new Set([
   '/images/products/sb-care-workout-bench-1.jpg',
   '/images/products/sb-care-workout-bench-2.jpg',
   '/images/products/sb-care-workout-bench-3.jpg',
+]);
+
+const LEGACY_SEED_PRICING = new Map<string, { price: number; sale_price?: number }>([
+  ['prod-dojo-manual-treadmill', { price: 4100, sale_price: 8200 }],
+  ['prod-dojo-stair-climber', { price: 3575, sale_price: 6500 }],
+  ['prod-dojo-multipurpose-bench', { price: 1470, sale_price: 4200 }],
+  ['prod-sb-care-workout-bench', { price: 1920, sale_price: 4800 }],
 ]);
 
 const SEED_PRODUCT_MAP = new Map(INITIAL_PRODUCTS.map((p) => [p.id, p]));
@@ -45,7 +52,13 @@ export function syncProductSeedUpdates(product: Product, syncPricing = false): P
     next = { ...next, images: seed.images };
   }
 
-  if (syncPricing && seed.sale_price && !product.sale_price) {
+  const legacyPricing = LEGACY_SEED_PRICING.get(product.id);
+  const matchesLegacySeed =
+    legacyPricing !== undefined &&
+    product.price === legacyPricing.price &&
+    product.sale_price === legacyPricing.sale_price;
+
+  if (syncPricing && seed.sale_price && (!product.sale_price || matchesLegacySeed)) {
     next = {
       ...next,
       price: seed.price,

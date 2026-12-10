@@ -35,6 +35,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     }
 
     const filtered = products.filter((p) => {
+      if (p.is_published === false) return false;
       const cat = categories.find((c) => c.id === p.category_id)?.name.toLowerCase() || '';
       return (
         p.name.toLowerCase().includes(trimmed) ||
@@ -129,7 +130,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                       Quick Products
                     </p>
                     <div className="space-y-2">
-                      {products.slice(0, 4).map((p) => {
+                      {products.filter((p) => p.is_published !== false).slice(0, 4).map((p) => {
                         const discount = getDiscountInfo(p.price, p.sale_price);
                         return (
                           <div
@@ -162,6 +163,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                                       </span>
                                     </>
                                   )}
+                                  <span className="text-[10px] text-steel-400">• Incl. GST &amp; Freight</span>
                                 </div>
                               </div>
                             </div>
@@ -215,6 +217,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                                   </span>
                                 </>
                               )}
+                              <span className="text-[10px] text-steel-400">Incl. of GST &amp; Freight</span>
                             </div>
                           </div>
                         </div>

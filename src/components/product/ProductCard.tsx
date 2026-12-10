@@ -145,7 +145,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 </>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 block font-medium">Excl. Freight & GST</span>
+            <span className="text-[10px] text-slate-400 block font-medium">Incl. of GST & Freight</span>
           </div>
 
           <div className="flex items-center gap-1.5">
